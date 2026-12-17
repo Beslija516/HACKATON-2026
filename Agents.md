@@ -71,3 +71,26 @@ At the start of a conversation, ask whether you're working with Miraj, Mia, Merj
 # How to talk to us
 
 We're short on time, so keep replies brief. Do the task without first presenting a plan or explaining the architecture, and don't create extra documentation files. When done, report in 1-4 short lines: what changed, whether you ran it and it worked, and anything a teammate needs to know. If something is broken or untested, say so plainly. Give longer explanations only when asked.
+
+# Presentation
+
+Owner: [NAME]. This section applies only if you're working with them.
+
+- Open with one clear question that shows why the problem we're solving matters. No team intro or agenda before it.
+- Let images carry the slides: clear, real screenshots of the app, its interface and its use cases. Don't use mockups of features that don't exist.
+- Keep text to a minimum: a short headline and a few words per slide. Put everything else in the speaker notes.
+- Once the app is live on the web, add a large QR code linking to the public URL. Before the final version, ask your person to scan it with a phone that isn't logged in to anything. Until the app is live, leave a marked placeholder.
+- Take the final screenshots after the 12:00 feature freeze, so they match the app we demo.
+- Use the numbers and graphs from the finance owner as they are. Don't invent or change figures.
+
+# Finances
+
+Owner: [NAME]. This section applies only if you're working with them.
+
+- Projections must be realistic. Start from a believable number of users and price for our first year, not a percentage of a huge market.
+- List the assumption behind every number. Give a source where there is one, and mark estimates as estimates. Never present a guess as a fact.
+- Include costs as well as revenue: hosting, AI/API usage, marketing, salaries and fees, where they apply.
+- If we're solving a problem in Bosnia and Herzegovina, use KM and account for 17% PDV. PDV collected from customers is not our revenue: a price of 11.70 KM with PDV included is 10 KM for us.
+- Follow up every key projection with a clear visual. Use simple graphs with labelled axes and units, one message per graph, readable from the back of the room. Good candidates are revenue vs costs, break-even point and user growth.
+- Give the finished graphs and the 2-3 most important numbers to the presentation owner by 12:00.
+- 
