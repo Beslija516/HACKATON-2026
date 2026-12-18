@@ -66,7 +66,8 @@ Never hardcode results for specific contractors, uploads or filenames. The app m
 
 Today's date is 2026-12-18. Keep it in one setting. Check validity on the contractor's **start date**, not today.
 
-- Safety certificates are valid for 24 months from the date of issue.
+- Safety certificates are valid for **12 months** from the date of issue. This rule changed during the hackathon, so ignore the 24 months in `sample-pack/` and the valid-until date printed on the certificate.
+- Every safety certificate needs a second signature, from a verifier ("Verified by"). Licences and cards don't.
 - Licences and cards are valid until the expiry date printed on them.
 - A contractor may start only when every certificate their role needs is valid on their start date.
 
@@ -82,8 +83,8 @@ Cases the app must handle:
 - The document isn't the type the uploader picked. Trust what the document says. It doesn't count towards the type they picked.
 - The name on the document doesn't exactly match the contractor, even by one letter: needs a look. Show both names and never correct it silently.
 - The contractor has no role, so we can't tell what they need: needs a look.
-- A signature line, such as "Verified by", is blank: needs a look.
-- The printed valid-until date doesn't match 24 months from issue on a safety certificate: needs a look.
+- The second signature on a safety certificate is missing or blank: needs a look. A reviewer can't confirm this away. They enter the verifier's name if it is on the document, or reject the document.
+- The printed valid-until date on a safety certificate is neither 12 months from issue nor 24 months (the old rule): needs a look.
 - The same certificate is uploaded twice: count it once. It isn't an error.
 - The scan is blurry, cropped or unreadable: needs a look.
 
