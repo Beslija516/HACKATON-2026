@@ -13,7 +13,7 @@ Built at the Burch SaaS Hackathon, December 18, 2026 (team card 3).
 | Discover | Everyone signed in | Find people by name, field, certificate, experience and city, and open their profile |
 | My profile | Everyone signed in | Photo, bio, fields of work, certificates and badges. The owner decides which certificates are hidden and whose images are shared |
 | Upload | Everyone signed in | Employees add a certificate to their profile. Companies upload one for a contractor |
-| Dashboard | Companies | One status per contractor, with every reason and its document |
+| Dashboard | Everyone signed in | Companies see one status per contractor, with every reason and its document. Others see their own certificates and applications |
 | Review | Companies and CertTrack staff | A person confirms, corrects or rejects what the AI found unclear, and can undo it |
 
 Without signing in, only Welcome, Sign in, Register and the staff sign-in open. It works on phones.
