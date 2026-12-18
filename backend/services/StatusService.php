@@ -22,7 +22,8 @@ class StatusService
 
     /**
      * Returns contractor_id, status and reasons, in the shared data shape from Agents.md.
-     * Each document is an upload with a 'reading', which is null if it has not been read.
+     * Each document is an upload with a 'reading', which is null if it has not been read,
+     * and a 'review', which is null if nobody has reviewed it.
      */
     public function check(array $contractor, array $documents): array
     {
@@ -47,6 +48,13 @@ class StatusService
         $byType = [];
         foreach ($documents as $document) {
             $printed = $this->trusted($document['reading'], 'document_type');
+            if (isset($document['review']['rejected'])) {
+                $notes[] = $this->reason(
+                    "{$document['upload_id']} was rejected by a reviewer: {$document['review']['rejected']}",
+                    $printed === null ? $document['declared_type'] : $this->knownType($printed), $document['upload_id'], null
+                );
+                continue;
+            }
             $type = $printed === null ? $document['declared_type'] : $this->knownType($printed);
             $byType[$type][] = $this->checkDocument($contractor, $document, $type);
 
@@ -113,6 +121,8 @@ class StatusService
         }
         $result['number'] = $this->trusted($reading, 'document_number');
 
+        // What a person has confirmed isn't asked again. A date that can't be read or has passed still counts.
+        $confirmed = $document['review']['confirmed'] ?? [];
         $flagged = [];
         $unclear = function (string $field, string $message) use (&$result, &$flagged, $type, $id) {
             $flagged[$field] = true;
@@ -133,8 +143,12 @@ class StatusService
             }
         }
 
+        if ($category === 'safety' && !isset($flagged['verified_by']) && $this->trusted($reading, 'verified_by') === null) {
+            $unclear('verified_by', 'The second signature, from a verifier, is missing.');
+        }
+
         $name = $this->trusted($reading, 'holder_name');
-        if ($name !== null && $this->tidy($name) !== $this->tidy($contractor['full_name'])) {
+        if ($name !== null && !in_array('holder_name', $confirmed, true) && $this->tidy($name) !== $this->tidy($contractor['full_name'])) {
             $unclear('holder_name', "The document says \"$name\", but the contractor is \"{$contractor['full_name']}\".");
         }
 
@@ -145,24 +159,25 @@ class StatusService
                 $unclear($field, self::LABELS[$field] . ' is not a real date.');
             }
         }
-        if ($issued !== null && $issued > $this->today) {
+        if ($issued !== null && $issued > $this->today && !in_array('issue_date', $confirmed, true)) {
             $unclear('issue_date', "The issue date $issued is in the future.");
         }
 
         $validUntil = null;
         $field = 'expiry_date';
         if ($category === 'safety' && $issued !== null) {
-            $validUntil = $this->addTwoYears($issued);
+            $validUntil = $this->addYears($issued, 1);
+            $oldRule = $this->addYears($issued, 2); // certificates printed before the rule changed say 24 months
             $field = 'issue_date';
-            if ($printedExpiry !== null && $printedExpiry !== $validUntil) {
-                $unclear('expiry_date', "The document says valid until $printedExpiry, but 24 months from issue ($issued) is $validUntil.");
+            if ($printedExpiry !== null && !in_array($printedExpiry, [$validUntil, $oldRule], true) && !in_array('expiry_date', $confirmed, true)) {
+                $unclear('expiry_date', "The document says valid until $printedExpiry, but 12 months from issue ($issued) is $validUntil.");
             }
         } elseif ($category === 'licence') {
             $validUntil = $printedExpiry;
         }
         $start = $contractor['start_date'];
         if ($validUntil !== null && $start && $start > $validUntil) {
-            $result['blocked'][] = $this->reason("$type is valid until $validUntil, before the start date $start.", $type, $id, $field);
+            $result['blocked'][] = $this->reason("$type is valid until $validUntil" . ($category === 'safety' ? " (12 months from issue, $issued)" : '') . ", before the start date $start.", $type, $id, $field);
         }
         return $result;
     }
@@ -184,10 +199,10 @@ class StatusService
         return $date && $date->format('Y-m-d') === $value ? $value : null;
     }
 
-    /** 29 February becomes 28 February, because the year two years later is never a leap year. */
-    private function addTwoYears(string $date): string
+    /** For 1 or 2 years. 29 February becomes 28 February, because neither later year is a leap year. */
+    private function addYears(string $date, int $years): string
     {
-        return ((int) substr($date, 0, 4) + 2) . (substr($date, 4) === '-02-29' ? '-02-28' : substr($date, 4));
+        return ((int) substr($date, 0, 4) + $years) . (substr($date, 4) === '-02-29' ? '-02-28' : substr($date, 4));
     }
 
     /** Cards print the type in capitals, so capitals and spacing are ignored here. Nothing else is. */

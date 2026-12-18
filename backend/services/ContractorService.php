@@ -6,7 +6,7 @@ class ContractorService
     public function getAll(): array
     {
         $uploads = [];
-        foreach ((new UploadDao())->getAll() as $upload) {
+        foreach ($this->uploads() as $upload) {
             $uploads[$upload['contractor_id']][] = $upload;
         }
         $status = $this->statusService();
@@ -23,8 +23,14 @@ class ContractorService
         if ($contractor === null) {
             return null;
         }
-        $uploads = array_values(array_filter((new UploadDao())->getAll(), fn($u) => $u['contractor_id'] === $id));
+        $uploads = array_values(array_filter($this->uploads(), fn($u) => $u['contractor_id'] === $id));
         return $contractor + $this->statusService()->check($contractor, $uploads) + ['documents' => $uploads];
+    }
+
+    /** Every upload, with what reviewers decided already applied. */
+    private function uploads(): array
+    {
+        return array_map([new ReviewService(), 'apply'], (new UploadDao())->getAll());
     }
 
     private function statusService(): StatusService

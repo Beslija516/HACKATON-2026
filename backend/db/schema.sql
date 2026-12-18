@@ -1,7 +1,7 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
-DROP TABLE IF EXISTS user_badges, user_certificates, user_work_fields, users, certificate_standards,
-    document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
+DROP TABLE IF EXISTS job_applications, jobs, user_badges, user_certificates, user_work_fields, users, certificate_standards,
+    document_reviews, document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
     contractor_id VARCHAR(50) PRIMARY KEY,
@@ -37,6 +37,15 @@ CREATE TABLE uploads (
 CREATE TABLE document_readings (
     upload_id VARCHAR(50) PRIMARY KEY,
     reading JSON NOT NULL,
+    FOREIGN KEY (upload_id) REFERENCES uploads (upload_id)
+);
+
+-- What a person decided about a document. The AI's reading above is never changed.
+-- review is {"entered": {"holder_name": "..."}, "confirmed": ["verified_by"], "rejected": null or the reason}
+CREATE TABLE document_reviews (
+    upload_id VARCHAR(50) PRIMARY KEY,
+    review JSON NOT NULL,
+    reviewed_at DATETIME NOT NULL,
     FOREIGN KEY (upload_id) REFERENCES uploads (upload_id)
 );
 
@@ -108,6 +117,7 @@ CREATE TABLE users (
     work_status ENUM('available', 'open_to_offers', 'unavailable') NOT NULL DEFAULT 'available',
     city VARCHAR(100) NULL,
     work_mode ENUM('remote', 'on_site', 'both') NULL,
+    terms_accepted_at DATETIME NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -158,5 +168,36 @@ CREATE TABLE user_badges (
     badge VARCHAR(50) NOT NULL,
     position INT NOT NULL,
     PRIMARY KEY (user_id, badge),
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+);
+
+-- salary NULL means the company didn't state it. required_certificates is a list of names.
+CREATE TABLE jobs (
+    job_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description VARCHAR(2000) NOT NULL,
+    work_field_id INT NOT NULL,
+    work_mode ENUM('remote', 'on_site', 'both') NOT NULL,
+    city VARCHAR(100) NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    working_hours VARCHAR(100) NULL,
+    salary DECIMAL(10, 2) NULL,
+    salary_per ENUM('hour', 'day', 'month', 'job') NULL,
+    people_needed INT NOT NULL,
+    required_certificates JSON NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id),
+    FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id)
+);
+
+CREATE TABLE job_applications (
+    job_id INT NOT NULL,
+    user_id INT NOT NULL,
+    message VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (job_id, user_id),
+    FOREIGN KEY (job_id) REFERENCES jobs (job_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users (user_id)
 );

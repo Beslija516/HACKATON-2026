@@ -99,3 +99,5 @@ nav a{min-height:24px}
 .benefits h3{margin-top:16px}
 .benefits p,.about p{margin-bottom:0;color:#425f65}
 @media(max-width:760px){.welcome,.about{grid-template-columns:1fr}.about{gap:0}.welcome aside strong{font-size:48px}}
+img.avatar{object-fit:cover;padding:0}
+.avatar.small{display:inline-block;width:32px;height:32px;vertical-align:middle;margin-right:10px}

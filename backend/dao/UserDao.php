@@ -15,7 +15,7 @@ class UserDao extends BaseDao
     public function insert(string $email, string $passwordHash, string $accountType, string $name): int
     {
         $this->query(
-            'INSERT INTO users (email, password_hash, account_type, name) VALUES (?, ?, ?, ?)',
+            'INSERT INTO users (email, password_hash, account_type, name, terms_accepted_at) VALUES (?, ?, ?, ?, NOW())',
             [$email, $passwordHash, $accountType, $name]
         );
         return (int) $this->db()->lastInsertId();

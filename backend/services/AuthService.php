@@ -7,7 +7,12 @@ class AuthService
     public static function startSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]);
+            session_start([
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+                'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+                'use_strict_mode' => true,
+            ]);
         }
     }
 
@@ -29,6 +34,9 @@ class AuthService
         $name = ProfileService::text($data['name'] ?? null, 100, 'name');
         if ($name === null) {
             throw new InputException('Enter your name.');
+        }
+        if (($data['accept_terms'] ?? null) !== true) {
+            throw new InputException('You must agree to the terms and conditions.');
         }
         $dao = new UserDao();
         if ($dao->getByEmail($email) !== null) {
