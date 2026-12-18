@@ -39,3 +39,7 @@ img{max-width:100%;border-radius:10px}
 .narrow{max-width:480px;margin:40px auto}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 @media(max-width:760px){.split,.filters{grid-template-columns:1fr}nav{order:3;width:100%;gap:16px;overflow:auto;flex-wrap:nowrap;white-space:nowrap;padding-bottom:9px}main{margin-top:18px}}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+footer{margin-top:auto;background:var(--ink);color:white;padding:24px 4%;font-size:14px}
+footer>.row{max-width:1140px;margin:auto}
+footer span,footer a:hover{color:var(--mint)}
