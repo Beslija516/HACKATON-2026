@@ -1,44 +1,56 @@
-﻿const page = document.querySelector('#page');
-const routes = ['welcome','home','profile','login','register','dashboard','upload','review','jobs'];
-// Pages for everyone. All others need a signed-in account. Review has its own sign-in.
-const open = ['welcome','login','register','review'];
-let openNumber = 0;
+import { api } from './api.js';
 
-// VS Code Live Server serves this directory as static files without Flight.
-function isPreview() {
-    return ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-        && location.port === '5500' && location.pathname.startsWith('/frontend/');
-}
-async function isSignedIn() {
-    const response = await fetch('api/profile');
-    return response.status !== 401;
-}
-function toWelcome() {
-    sessionStorage.removeItem('signedIn');
-    page.replaceChildren();
-    location.replace('#welcome'); // replace, so the Back button doesn't return to the closed page
-}
-async function openPage() {
-    const opening = ++openNumber;
-    const requested = location.hash.slice(1).split('?')[0];
-    const name = routes.includes(requested) ? requested : 'welcome';
-    if (!open.includes(name) && !isPreview() && !await isSignedIn()) return toWelcome();
-    if (opening !== openNumber) return; // another page was opened meanwhile
-    document.body.classList.toggle('no-navigation', name === 'welcome');
-    // People who are signed in don't get sent back to the welcome page, which has no menu.
-    document.querySelector('.brand').hash = sessionStorage.signedIn === 'yes' ? '#home' : '#welcome';
+const page = document.querySelector('#page');
+const privateRoutes = ['home','profile','dashboard','upload'];
+const routes = ['welcome','login','register','review',...privateRoutes];
+const preview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    && location.port === '5500' && location.pathname.startsWith('/frontend/');
+
+// member is the signed-in user, or null for guests and staff.
+function navigation(member) {
+    document.querySelector('.brand').href = member ? '#home' : '#welcome';
+    document.querySelector('header nav').hidden = !member;
+    document.querySelector('#guest-links').hidden = !!member;
+    document.querySelector('nav [data-company]').hidden = member?.account_type !== 'company';
+    document.querySelector('#logout').hidden = !member;
+    for (const link of document.querySelectorAll('footer [data-private]')) link.hidden = !member;
     for (const link of document.querySelectorAll('nav a')) {
         const active = link.hash === location.hash;
         link.classList.toggle('active', active);
         if (active) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
     }
+}
+
+function toWelcome() {
+    navigation(null);
+    sessionStorage.removeItem('signedIn');
+    location.replace('#welcome');
+}
+
+async function openPage() {
+    const requested = location.hash.slice(1).split('?')[0];
+    const name = routes.includes(requested) ? requested : 'welcome';
+    const restricted = privateRoutes.includes(name);
     const root = document.createElement('section');
     const loading = document.createElement('p');
     loading.setAttribute('role','status');
     loading.textContent = 'Loading…';
     page.replaceChildren(loading,root);
+    document.body.classList.toggle('no-navigation', name === 'welcome'); // the welcome page has no menu
+    if (!restricted && name !== 'review') navigation(null);
     try {
+        if (restricted) {
+            if (preview) return toWelcome();
+            const member = await api('/profile',{cache:'no-store'});
+            if (!root.isConnected) return;
+            navigation(member);
+        } else if (name === 'review' && !preview) {
+            // Companies review here with their own account, staff sign in on the page itself.
+            const member = await api('/profile',{cache:'no-store'}).catch(() => null);
+            if (!root.isConnected) return;
+            navigation(member);
+        }
         const [script,response] = await Promise.all([
             import('./' + name + '.js'), fetch('views/' + name + '.html')
         ]);
@@ -48,8 +60,9 @@ async function openPage() {
         root.innerHTML = template;
         document.title = (root.querySelector('h1')?.textContent || 'Profile') + ' | CertTrack';
         page.focus();
-        await script.show(root, isPreview());
+        await script.show(root, preview);
     } catch (error) {
+        if (!root.isConnected) return;
         if (error.status === 401) return toWelcome();
         root.innerHTML = '<p role="alert">Could not load this page.</p><button>Try again</button>';
         if (error.status === 403) root.querySelector('p').textContent = error.message;
@@ -58,5 +71,23 @@ async function openPage() {
         loading.remove();
     }
 }
+
+document.querySelector('#logout').onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        await api('/logout',{method:'POST'});
+        page.replaceChildren();
+        toWelcome();
+    } catch {
+        button.textContent = 'Retry sign out';
+    } finally {
+        button.disabled = false;
+    }
+};
+
 window.addEventListener('hashchange', openPage);
+window.addEventListener('pageshow', event => {
+    if (event.persisted) openPage();
+});
 openPage();

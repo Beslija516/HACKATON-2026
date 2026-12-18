@@ -1,4 +1,4 @@
-﻿import { send, signedIn, demo } from './login.js';
+import { send, signedIn } from './login.js';
 import { fieldRows } from './field-picker.js';
 
 export async function show(page, preview) {
@@ -21,8 +21,8 @@ export async function show(page, preview) {
         inputs.password.closest('label').hidden = true;
         inputs.terms.disabled = true;
         inputs.terms.closest('label').hidden = true;
-        button.textContent = 'Preview dashboard →';
-        status.textContent = 'Demo · No account will be created';
+        button.textContent = 'Create account';
+        status.innerHTML = '<a href="http://localhost:8000/#register">Register on the CertTrack server →</a>';
         options = ['IT','Marketing','Quality testing','Food','Safety'].map((name,i) => ({name,work_field_id:i+1}));
     } else {
         rows = fieldRows(fields, add);
@@ -61,6 +61,7 @@ export async function show(page, preview) {
     if (preview) {
         add.onclick = () => addField().focus();
         addField();
+        return;
     }
     button.disabled = false;
     let created = false;
@@ -71,7 +72,7 @@ export async function show(page, preview) {
             status.textContent = 'Enter your first name, last name and city.';
             return;
         }
-        if (preview) return demo(inputs.account_type.value === 'company');
+
         const work_fields = rows.values();
         button.disabled = true;
         status.textContent = 'Saving…';
