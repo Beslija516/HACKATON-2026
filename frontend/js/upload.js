@@ -1,4 +1,4 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { evidence } from './evidence.js';
 
 export async function show(page, preview) {
@@ -20,6 +20,7 @@ export async function show(page, preview) {
         for (const field of await api('/work-fields')) {
             form.elements.work_field_id.add(new Option(field.name,field.work_field_id));
         }
+        button.insertAdjacentHTML('beforebegin','<label class="check"><input name="allow_review" type="checkbox" value="yes" required>Allow AI reading and CertTrack staff review if unclear.</label>');
         button.textContent = 'Add to profile';
     } else {
         if (user?.missing?.length) {
@@ -68,12 +69,12 @@ export async function show(page, preview) {
         event.preventDefault();
         const data = new FormData(form);
         button.disabled = true;
-        message.textContent = local || personal ? 'Adding…' : 'Reading certificate…';
+        message.textContent = local ? 'Adding…' : 'Reading certificate…';
         result.replaceChildren();
         try {
             if (personal) {
                 await api('/profile/certificates',{method:'POST',body:data});
-                message.textContent = 'Certificate added to your profile.';
+                message.textContent = 'Certificate added. Unclear fields go to staff review.';
                 form.reset();
                 image.hidden = true;
                 return;

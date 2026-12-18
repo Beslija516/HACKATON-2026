@@ -31,6 +31,7 @@ export async function account(page) {
 <label id="field">Field of work</label>
 <label>Gives the badge<select name="standard_id"><option value="">No badge</option></select></label>
 <label>Image<input type="file" name="image" required accept="image/png,image/jpeg,image/webp"></label>
+<label class="check"><input name="allow_review" type="checkbox" value="yes" required>Allow AI reading and CertTrack staff review if unclear.</label>
 <button>Add certificate</button><p role="status"></p></form></details>
 <details><summary>Badges to show</summary><form id="choose"><div></div><button>Save badges</button><p role="status"></p></form></details>
 </div></div>`;
@@ -77,7 +78,7 @@ export async function account(page) {
             const url = '/profile/certificates/' + certificate.certificate_id;
             row.querySelector('a').href = 'api' + url + '/image';
             row.querySelector('a').textContent = certificate.title;
-            row.querySelector('small').textContent = [certificate.work_field, certificate.checked ? 'Checked' : 'Not checked yet', certificate.hidden && 'Hidden'].filter(Boolean).join(' · ');
+            row.querySelector('small').textContent = [certificate.work_field, certificate.checked ? 'Checked' : certificate.pending_review ? 'Staff review pending' : 'Not verified', certificate.hidden && 'Hidden'].filter(Boolean).join(' · ');
             const [hide, remove] = row.querySelectorAll('button');
             hide.textContent = certificate.hidden ? 'Show' : 'Hide';
             hide.onclick = () => save($('#add'), () => send(url, { hidden: !certificate.hidden }, 'PATCH'));
@@ -131,7 +132,11 @@ export async function account(page) {
         const form = event.target;
         const data = new FormData(form);
         data.append('work_field_id', picker.value);
-        if (await save(form, () => api('/profile/certificates', { method: 'POST', body: data }))) {
+        const submit = form.querySelector('button:not([type])');
+        submit.disabled = true;
+        const added = await save(form, () => api('/profile/certificates', { method: 'POST', body: data }));
+        submit.disabled = false;
+        if (added) {
             form.reset();
             picker.element.remove();
             picker = fieldPicker();
