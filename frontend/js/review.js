@@ -55,8 +55,12 @@ export async function show(page, preview) {
                     }
                     const url = 'api/reviews/' + encodeURIComponent(doc.upload_id) + '/image';
                     const box = evidence(doc,url);
-                    box.querySelector('article').append(reviewForm(doc,types,async () => {
+                    box.querySelector('article').append(reviewForm(doc,types,async updated => {
                         await load();
+                        // The person's new status, so you can see what the review changed.
+                        const status = {ready:'Ready to start',blocked:'Blocked',needs_look:'Needs a look'}[updated.status];
+                        if (status) message.textContent = full_name + ' is now: ' + status;
+                        message.scrollIntoView({block:'center'});
                         undo.hidden = false;
                         undo.textContent = 'Undo review · ' + doc.upload_id;
                         undo.onclick = async () => {
@@ -79,6 +83,10 @@ export async function show(page, preview) {
             }
             signIn.hidden = true;
             panel.hidden = false;
+            if (!preview && !sessionStorage.staffSession) {
+                logout.hidden = true;
+                panel.querySelector('small').textContent = 'CONTRACTOR DOCUMENTS';
+            }
         } catch (error) {
             if (error.status === 403 || error.status === 401) return locked();
             throw error;
@@ -115,6 +123,5 @@ export async function show(page, preview) {
             message.textContent = 'Sign-out failed. Try again.';
         }
     };
-    if (preview || sessionStorage.staffSession) await load();
-    else locked();
+    await load(); // opens for staff and for companies, otherwise it shows the staff sign-in
 }

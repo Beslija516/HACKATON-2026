@@ -16,8 +16,9 @@ Flight::route('POST /api/staff/login', function () {
 });
 
 Flight::route('GET /api/reviews/@id/image', function (string $id) {
-    if (preg_match('/^P-([0-9]+)$/D', $id, $match)) {
-        (new ImageService())->send((new ProfileReviewService())->image((int) $match[1]));
+    $certificate = ReviewMiddleware::profileCertificate($id);
+    if ($certificate !== null) {
+        (new ImageService())->send((new ProfileReviewService())->image($certificate));
         return;
     }
     $upload = (new UploadDao())->getById($id);
@@ -25,7 +26,8 @@ Flight::route('GET /api/reviews/@id/image', function (string $id) {
 })->addMiddleware(new ReviewMiddleware());
 
 Flight::route('GET /api/reviews', function () {
-    Flight::json(array_merge((new ContractorService())->reviewQueue(), (new ProfileReviewService())->queue()));
+    $profiles = Flight::get('staff') ? (new ProfileReviewService())->queue() : [];
+    Flight::json([...(new ContractorService())->reviewQueue(), ...$profiles]);
 })->addMiddleware(new ReviewMiddleware());
 
 
@@ -35,16 +37,18 @@ Flight::route('GET /api/reviews', function () {
 // {"fields": {"holder_name": "Jonas Becker"}, "confirm": ["verified_by"]} or {"reject": "Not signed"}
 Flight::route('POST /api/uploads/@id/review', function (string $id) {
     $data = Flight::request()->data->getData();
-    $contractor = preg_match('/^P-([0-9]+)$/D', $id, $match)
-        ? (new ProfileReviewService())->decide((int) $match[1], $data)
+    $certificate = ReviewMiddleware::profileCertificate($id);
+    $contractor = $certificate !== null
+        ? (new ProfileReviewService())->decide($certificate, $data)
         : (new ReviewService())->review($id, $data);
     $contractor === null ? Flight::notFound() : Flight::json($contractor);
 })->addMiddleware(new ReviewMiddleware());
 
 // Undo the whole review of a document
 Flight::route('DELETE /api/uploads/@id/review', function (string $id) {
-    $contractor = preg_match('/^P-([0-9]+)$/D', $id, $match)
-        ? (new ProfileReviewService())->decide((int) $match[1], null)
+    $certificate = ReviewMiddleware::profileCertificate($id);
+    $contractor = $certificate !== null
+        ? (new ProfileReviewService())->decide($certificate, null)
         : (new ReviewService())->undo($id);
     $contractor === null ? Flight::notFound() : Flight::json($contractor);
 })->addMiddleware(new ReviewMiddleware());

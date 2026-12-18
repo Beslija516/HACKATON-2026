@@ -82,7 +82,7 @@ export async function show(page, preview) {
             const doc = local ? local.add(data) : await api('/uploads',{method:'POST',body:data});
             const pending = !doc.reading || doc.reading.unclear?.length;
             message.textContent = local ? 'Added to staff demo.' : pending ?
-                'Sent to CertTrack staff for review.' : 'Reading complete.';
+                'Sent for review.' : 'Reading complete.';
             result.append(evidence(doc,local?.imageFor(doc)));
             form.reset();
             image.hidden = true;

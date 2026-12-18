@@ -130,3 +130,6 @@ nav a{min-height:24px}
 .thumb{width:96px;height:66px;object-fit:cover;vertical-align:middle;margin-right:12px;border:1px solid var(--line)}
 .certificate{margin:0}
 .certificate img{display:block;width:100%;border:1px solid var(--line);margin-bottom:10px}
+#jobs article{margin-bottom:12px}
+#jobs details{margin-top:12px}
+.no-navigation nav,.no-navigation header .row,.no-navigation footer .row .row{display:none}
