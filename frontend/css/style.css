@@ -53,3 +53,9 @@ footer span,footer a:hover{color:var(--mint)}
 .cert.other{background:#edf3f3;color:#465960}
 .cert.other svg{color:inherit}
 html{scroll-padding-top:150px}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px white}
+#verified-info{margin:0 0 18px;padding:10px 0;border:0}
+#verified-info summary{margin-bottom:8px}
+#page:focus{outline:none}
+nav a{min-height:24px}
+@media(max-height:450px){header{position:static}}

@@ -1,21 +1,36 @@
 ﻿const page = document.querySelector('#page');
+const routes = ['home','profile','login','dashboard','upload','review'];
 async function openPage() {
-    const name = location.hash.slice(1).split('?')[0] || 'home';
-    if (!/^[a-z-]+$/.test(name)) return;
+    const requested = location.hash.slice(1).split('?')[0];
+    const name = routes.includes(requested) ? requested : 'home';
     for (const link of document.querySelectorAll('nav a')) {
-        link.classList.toggle('active', link.hash === location.hash || (!location.hash && link.hash === '#home'));
+        const active = link.hash === location.hash || (!requested && link.hash === '#home');
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
     }
     const root = document.createElement('section');
-    page.replaceChildren(root);
+    const loading = document.createElement('p');
+    loading.setAttribute('role','status');
+    loading.textContent = 'Loading…';
+    page.replaceChildren(loading,root);
     try {
-        const script = await import('./' + name + '.js');
-        const response = await fetch('views/' + name + '.html');
+        const [script,response] = await Promise.all([
+            import('./' + name + '.js'), fetch('views/' + name + '.html')
+        ]);
         if (!response.ok) throw Error('Page unavailable');
-        root.innerHTML = await response.text();
+        const template = await response.text();
+        if (!root.isConnected) return;
+        root.innerHTML = template;
+        document.title = (root.querySelector('h1')?.textContent || 'Profile') + ' | CertTrack';
+        page.focus();
         await script.show(root);
     } catch (error) {
         console.error(error);
-        root.append('Unable to load data. Check the server and try again.');
+        root.innerHTML = '<p role="alert">Could not load this page.</p><button>Try again</button>';
+        root.querySelector('button').onclick = openPage;
+    } finally {
+        loading.remove();
     }
 }
 window.addEventListener('hashchange', openPage);
