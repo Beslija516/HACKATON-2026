@@ -22,7 +22,8 @@ class StatusService
 
     /**
      * Returns contractor_id, status and reasons, in the shared data shape from Agents.md.
-     * Each document is an upload with a 'reading', which is null if it has not been read.
+     * Each document is an upload with a 'reading', which is null if it has not been read,
+     * and a 'review', which is null if nobody has reviewed it.
      */
     public function check(array $contractor, array $documents): array
     {
@@ -47,6 +48,13 @@ class StatusService
         $byType = [];
         foreach ($documents as $document) {
             $printed = $this->trusted($document['reading'], 'document_type');
+            if (isset($document['review']['rejected'])) {
+                $notes[] = $this->reason(
+                    "{$document['upload_id']} was rejected by a reviewer: {$document['review']['rejected']}",
+                    $printed === null ? $document['declared_type'] : $this->knownType($printed), $document['upload_id'], null
+                );
+                continue;
+            }
             $type = $printed === null ? $document['declared_type'] : $this->knownType($printed);
             $byType[$type][] = $this->checkDocument($contractor, $document, $type);
 
@@ -113,6 +121,8 @@ class StatusService
         }
         $result['number'] = $this->trusted($reading, 'document_number');
 
+        // What a person has confirmed isn't asked again. A date that can't be read or has passed still counts.
+        $confirmed = $document['review']['confirmed'] ?? [];
         $flagged = [];
         $unclear = function (string $field, string $message) use (&$result, &$flagged, $type, $id) {
             $flagged[$field] = true;
@@ -134,7 +144,7 @@ class StatusService
         }
 
         $name = $this->trusted($reading, 'holder_name');
-        if ($name !== null && $this->tidy($name) !== $this->tidy($contractor['full_name'])) {
+        if ($name !== null && !in_array('holder_name', $confirmed, true) && $this->tidy($name) !== $this->tidy($contractor['full_name'])) {
             $unclear('holder_name', "The document says \"$name\", but the contractor is \"{$contractor['full_name']}\".");
         }
 
@@ -145,7 +155,7 @@ class StatusService
                 $unclear($field, self::LABELS[$field] . ' is not a real date.');
             }
         }
-        if ($issued !== null && $issued > $this->today) {
+        if ($issued !== null && $issued > $this->today && !in_array('issue_date', $confirmed, true)) {
             $unclear('issue_date', "The issue date $issued is in the future.");
         }
 
@@ -154,7 +164,7 @@ class StatusService
         if ($category === 'safety' && $issued !== null) {
             $validUntil = $this->addTwoYears($issued);
             $field = 'issue_date';
-            if ($printedExpiry !== null && $printedExpiry !== $validUntil) {
+            if ($printedExpiry !== null && $printedExpiry !== $validUntil && !in_array('expiry_date', $confirmed, true)) {
                 $unclear('expiry_date', "The document says valid until $printedExpiry, but 24 months from issue ($issued) is $validUntil.");
             }
         } elseif ($category === 'licence') {

@@ -2,7 +2,9 @@
 
 class UploadDao extends BaseDao
 {
-    private const SELECT = 'SELECT u.*, r.reading FROM uploads u LEFT JOIN document_readings r ON r.upload_id = u.upload_id';
+    private const SELECT = 'SELECT u.*, r.reading, v.review, v.reviewed_at FROM uploads u
+        LEFT JOIN document_readings r ON r.upload_id = u.upload_id
+        LEFT JOIN document_reviews v ON v.upload_id = u.upload_id';
 
     public function getAll(): array
     {
@@ -37,9 +39,24 @@ class UploadDao extends BaseDao
         );
     }
 
+    public function saveReview(string $id, array $review): void
+    {
+        $this->query(
+            'REPLACE INTO document_reviews (upload_id, review, reviewed_at) VALUES (?, ?, NOW())',
+            [$id, json_encode($review, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]
+        );
+    }
+
+    public function deleteReview(string $id): void
+    {
+        $this->query('DELETE FROM document_reviews WHERE upload_id = ?', [$id]);
+    }
+
     private function decode(array $upload): array
     {
-        $upload['reading'] = $upload['reading'] === null ? null : json_decode($upload['reading'], true);
+        foreach (['reading', 'review'] as $column) {
+            $upload[$column] = $upload[$column] === null ? null : json_decode($upload[$column], true);
+        }
         return $upload;
     }
 }

@@ -32,6 +32,6 @@ class UploadService
         } catch (Throwable $e) {
             error_log((string) $e);
         }
-        return $dao->getById($id);
+        return (new ReviewService())->apply($dao->getById($id));
     }
 }

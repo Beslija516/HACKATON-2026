@@ -1,7 +1,7 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
 DROP TABLE IF EXISTS user_badges, user_certificates, user_work_fields, users, certificate_standards,
-    document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
+    document_reviews, document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
     contractor_id VARCHAR(50) PRIMARY KEY,
@@ -37,6 +37,15 @@ CREATE TABLE uploads (
 CREATE TABLE document_readings (
     upload_id VARCHAR(50) PRIMARY KEY,
     reading JSON NOT NULL,
+    FOREIGN KEY (upload_id) REFERENCES uploads (upload_id)
+);
+
+-- What a person decided about a document. The AI's reading above is never changed.
+-- review is {"entered": {"holder_name": "..."}, "confirmed": ["verified_by"], "rejected": null or the reason}
+CREATE TABLE document_reviews (
+    upload_id VARCHAR(50) PRIMARY KEY,
+    review JSON NOT NULL,
+    reviewed_at DATETIME NOT NULL,
     FOREIGN KEY (upload_id) REFERENCES uploads (upload_id)
 );
 
