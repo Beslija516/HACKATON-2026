@@ -84,10 +84,13 @@ class AiReaderService
         // A poor scan: nothing on it is trusted until a person has looked.
         $quality = array_filter([$sizeProblem, ...array_map(fn($r) => $r['quality_problem'], $readings)]);
         if ($quality) {
-            $why = 'Poor quality scan (' . implode('; ', array_unique($quality)) . '). A person must check it.';
             // On a poor scan we can't tell a missing field from one we failed to see, so every field needs a person.
-            foreach (self::FIELDS as $field) {
-                $unclear[$field] = isset($unclear[$field]) ? $unclear[$field] . ' ' . $why : $why;
+            // The first field carries the full message for the admin; the rest stay short.
+            foreach (self::FIELDS as $i => $field) {
+                $why = $i === 0
+                    ? 'The AI could not read this scan clearly (' . implode('; ', array_unique($quality)) . '). Please check the document manually.'
+                    : 'Not trusted: poor quality scan.';
+                $unclear[$field] = isset($unclear[$field]) && $i === 0 ? "$why {$unclear[$field]}" : $why;
             }
         }
 
