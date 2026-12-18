@@ -1,6 +1,6 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
-DROP TABLE IF EXISTS document_readings, uploads, role_requirements, certificate_types, contractors;
+DROP TABLE IF EXISTS document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
     contractor_id VARCHAR(50) PRIMARY KEY,
@@ -38,3 +38,60 @@ CREATE TABLE document_readings (
     reading JSON NOT NULL,
     FOREIGN KEY (upload_id) REFERENCES uploads (upload_id)
 );
+
+-- The only fields of work people can pick. keywords are other words that find the field in a search.
+CREATE TABLE work_fields (
+    work_field_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    keywords VARCHAR(255) NOT NULL
+);
+
+INSERT INTO work_fields (name, keywords) VALUES
+    ('Accounting and Finance', 'accountant bookkeeping tax audit banking payroll'),
+    ('Administration and Office Support', 'admin assistant secretary receptionist data entry'),
+    ('Agriculture and Farming', 'farmer crops livestock'),
+    ('Architecture', 'architect building design'),
+    ('Art and Illustration', 'artist drawing painter'),
+    ('Automotive and Vehicle Repair', 'car mechanic auto garage'),
+    ('Beauty and Personal Care', 'hairdresser barber makeup cosmetics'),
+    ('Carpentry and Joinery', 'carpenter wood furniture'),
+    ('Childcare', 'babysitter nanny kindergarten'),
+    ('Cleaning and Facilities', 'cleaner janitor maintenance'),
+    ('Construction', 'builder building bricklayer concrete site'),
+    ('Customer Service', 'call centre support helpdesk'),
+    ('Education and Training', 'teacher tutor trainer school instructor'),
+    ('Electrical Work', 'electrician electricity wiring installation'),
+    ('Engineering', 'engineer mechanical civil'),
+    ('Environment and Waste Management', 'recycling ecology waste'),
+    ('Event Management', 'events organizer wedding conference festival'),
+    ('Food and Catering', 'cook chef kitchen waiter restaurant hygiene baker'),
+    ('Forklift and Plant Operation', 'forklift excavator crane machinery operator'),
+    ('Graphic Design', 'designer logo branding illustrator'),
+    ('Health and Safety', 'hse first aid fire safety site safety'),
+    ('Healthcare', 'nurse doctor medical medicine caregiver'),
+    ('Heating, Cooling and Ventilation', 'hvac air conditioning heating technician'),
+    ('Hotels and Tourism', 'hospitality hotel travel tour guide'),
+    ('Human Resources', 'hr recruitment recruiter hiring'),
+    ('Information Technology (IT)', 'tech infotech information technologies computers software developer programmer programming web networks cybersecurity'),
+    ('Landscaping and Gardening', 'gardener garden lawn trees'),
+    ('Legal Services', 'lawyer law attorney notary'),
+    ('Logistics and Warehousing', 'warehouse storage packing supply chain'),
+    ('Manufacturing', 'factory production assembly'),
+    ('Marketing and Advertising', 'social media seo digital marketing promotion ads'),
+    ('Music and Performing Arts', 'musician singer actor dancer dj'),
+    ('Painting and Decorating', 'painter walls decorator'),
+    ('Photography and Video', 'photographer videographer camera editing film'),
+    ('Plumbing', 'plumber pipes water'),
+    ('Project Management', 'project manager planning coordinator'),
+    ('Quality Testing', 'qa quality control assurance tester inspection'),
+    ('Real Estate', 'property realtor agent'),
+    ('Retail and Sales', 'shop store cashier salesperson'),
+    ('Scaffolding and Work at Height', 'scaffolder rope access roofing'),
+    ('Science and Laboratory', 'scientist lab research chemistry biology'),
+    ('Security Services', 'guard bouncer security'),
+    ('Social Work and Community Support', 'charity volunteer elderly care'),
+    ('Sports and Fitness', 'coach gym personal trainer'),
+    ('Translation and Interpreting', 'translator interpreter languages'),
+    ('Transport and Driving', 'driver delivery truck courier taxi'),
+    ('Welding and Metalwork', 'welder metal hot work'),
+    ('Writing and Editing', 'writer copywriter editor journalist content');
