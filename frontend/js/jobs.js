@@ -1,6 +1,6 @@
-import { api } from './api.js';
-import { send } from './login.js';
-import { fieldPicker } from './field-picker.js';
+﻿import { api as serverApi } from './api.js';
+import { send as serverSend } from './login.js';
+import { fieldPicker as serverPicker } from './field-picker.js';
 
 const modes = { remote: 'Remote', on_site: 'On site', both: 'Remote or on site' };
 const per = { hour: 'per hour', day: 'per day', month: 'per month', job: 'for the whole job' };
@@ -27,7 +27,12 @@ function certificates(list) {
     return box;
 }
 
-export async function show(page) {
+export async function show(page, preview) {
+    const local = preview ? await import('./preview-jobs.js') : null;
+    const api = local?.request ?? serverApi;
+    const send = local?.submit ?? serverSend;
+    const fieldPicker = local?.picker ?? serverPicker;
+    if (preview) page.querySelector('h1').append(make('span','Demo','tag'));
     const [user, types, options] = await Promise.all([api('/profile'), api('/certificate-types'), api('/profile-options')]);
     const company = user.account_type === 'company';
     const filters = page.querySelector('#filters');
@@ -77,7 +82,7 @@ export async function show(page) {
         const facts = tags([
             job.work_field,
             [job.city, modes[job.work_mode]].filter(Boolean).join(' · '),
-            job.start_date + ' to ' + job.end_date,
+            job.start_date ? job.start_date + ' to ' + job.end_date : 'Dates not stated',
             job.working_hours,
             job.salary === null ? 'Pay not stated' : job.salary + ' KM ' + per[job.salary_per],
             job.people_needed + (job.people_needed === 1 ? ' person needed' : ' people needed')
@@ -130,7 +135,7 @@ export async function show(page) {
                 if (details.applied) await api(url, { method: 'DELETE' });
                 else await send(url, { message: form.elements.message.value });
                 await load();
-                count.textContent = details.applied ? 'Application withdrawn.' : 'Application sent to ' + job.company + '.';
+                count.textContent = preview ? (details.applied ? 'Demo application withdrawn.' : 'Demo application saved.') : details.applied ? 'Application withdrawn.' : 'Application sent to ' + job.company + '.';
                 count.scrollIntoView({ block: 'center' });
             } catch (error) {
                 status.textContent = error.message;
@@ -214,7 +219,7 @@ export async function show(page) {
                 picker.element.remove();
                 picker = fieldPicker();
                 holder.append(picker.element);
-                status.textContent = 'Job posted.';
+                status.textContent = preview ? 'Demo job saved.' : 'Job posted.';
                 await load();
             } catch (error) {
                 status.textContent = error.message;
