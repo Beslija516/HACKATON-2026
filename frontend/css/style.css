@@ -59,3 +59,12 @@ html{scroll-padding-top:150px}
 #page:focus{outline:none}
 nav a{min-height:24px}
 @media(max-height:450px){header{position:static}}
+#metrics article{background:#103e42;color:white;border:0}
+#metrics article:nth-child(2){background:var(--accent)}
+#metrics h2{font-size:16px;color:var(--mint);font-weight:600;margin:0}
+#metrics strong{font-size:38px;font-variant-numeric:tabular-nums}
+#activity,#metrics{align-items:stretch}
+#activity h2{font-size:19px}
+#activity .row{gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+#activity .row:last-child{padding-bottom:0}
+#activity small{font-size:14px}
