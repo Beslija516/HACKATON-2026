@@ -6,6 +6,9 @@ if (PHP_SAPI === 'cli-server') {
         return false;
     }
     $_SERVER['SCRIPT_NAME'] = '/index.php'; // otherwise Flight strips "/api" from the URL
+} else {
+    // Apache gets here through .htaccess. Flight needs the app's own address, without /backend.
+    $_SERVER['SCRIPT_NAME'] = str_replace('/backend/index.php', '/index.php', $_SERVER['SCRIPT_NAME']);
 }
 
 require __DIR__ . '/vendor/autoload.php';

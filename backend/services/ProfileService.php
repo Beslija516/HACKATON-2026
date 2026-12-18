@@ -162,7 +162,7 @@ class ProfileService
             'account_type' => $user['account_type'],
             'name' => $user['name'],
             'bio' => $user['bio'],
-            'photo_url' => $user['photo'] === null ? null : "/api/users/$id/photo?v=" . substr($user['photo'], 0, 8),
+            'photo_url' => $user['photo'] === null ? null : "api/users/$id/photo?v=" . substr($user['photo'], 0, 8),
             'work_status' => $user['work_status'],
             'city' => $user['city'],
             'work_mode' => $user['work_mode'],
