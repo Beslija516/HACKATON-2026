@@ -79,13 +79,10 @@ export async function show(page, preview) {
                 return;
             }
             const doc = local ? local.add(data) : await api('/uploads',{method:'POST',body:data});
-            message.textContent = local ? 'Added to demo review.' :
-                doc.reading ? 'Uploaded. Check the evidence below.' : 'Uploaded. Manual review required.';
-            const link = document.createElement('a');
-            link.className = 'action';
-            link.href = '#review?id=' + encodeURIComponent(doc.upload_id) + '&contractor=' + encodeURIComponent(doc.contractor_id);
-            link.textContent = 'Open in review →';
-            result.append(link,evidence(doc,local?.imageFor(doc)));
+            const pending = !doc.reading || doc.reading.unclear?.length;
+            message.textContent = local ? 'Added to staff demo.' : pending ?
+                'Sent to CertTrack staff for review.' : 'Reading complete.';
+            result.append(evidence(doc,local?.imageFor(doc)));
             form.reset();
             image.hidden = true;
         } catch (error) {

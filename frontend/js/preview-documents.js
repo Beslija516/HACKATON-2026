@@ -1,4 +1,4 @@
-﻿import { people } from './people.js';
+import { people } from './people.js';
 import { evidence } from './evidence.js';
 import { reviewForm } from './review-form.js';
 
@@ -23,7 +23,7 @@ export function add(data) {
 // Only this practice sheet has sample evidence. Local uploads begin unread.
 const sample = new FormData();
 sample.set('contractor_id',contractors[0].contractor_id);
-sample.set('declared_type',Object.keys(types)[0]);
+sample.set('declared_type','Driver Licence');
 const sheet = document.createElement('canvas');
 sheet.width = 760;
 sheet.height = 550;
@@ -33,7 +33,7 @@ pen.fillRect(0,0,760,550);
 pen.strokeStyle = '#006b60';
 pen.strokeRect(22,22,716,506);
 pen.fillStyle = '#103e42';
-const lines = ['DEMO · SAMPLE ONLY',sample.get('declared_type'),'Holder: '+contractors[0].full_name,'Issue date: —','Verified by: __________________'];
+const lines = ['DEMO · SAMPLE ONLY',sample.get('declared_type'),'Holder: '+contractors[0].full_name,'Expiry date: —',''];
 lines.forEach((text,i) => {
     pen.font = i === 1 ? 'bold 42px system-ui' : '28px system-ui';
     pen.fillText(text,60,90+i*90);
@@ -43,9 +43,9 @@ const example = add(sample);
 example.reading = {
     document_type:{value:lines[1],evidence:lines[1]},
     holder_name:{value:contractors[0].full_name,evidence:lines[2]},
-    issue_date:{value:null,evidence:lines[3]},expiry_date:{value:null,evidence:null},
+    issue_date:{value:null,evidence:null},expiry_date:{value:null,evidence:lines[3]},
     document_number:{value:null,evidence:null},verified_by:{value:null,evidence:lines[4]},
-    unclear:[{field:'issue_date',reason:'Issue date missing.'},{field:'verified_by',reason:'Signature line is blank.'}]
+    unclear:[{field:'expiry_date',reason:'No readable expiry date.'}]
 };
 
 export function render(queue,id) {

@@ -124,3 +124,6 @@ nav a{min-height:24px}
 @media(max-width:760px){#queue .split{grid-template-columns:1fr}#queue .split>a{position:static}#queue details,#queue article{padding:12px}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
 .text{white-space:pre-line}
+#admin .row{margin-bottom:12px}
+#queue .lines .flagged{padding:12px;background:#fff6dd;border-left:4px solid #a15c00;border-radius:8px}
+#queue .flagged span{color:#804a00}

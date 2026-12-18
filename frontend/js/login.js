@@ -1,10 +1,11 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 
 export function send(path, data, method = 'POST') {
     return api(path, {method, headers: {'Content-Type':'application/json'}, body:JSON.stringify(data)});
 }
 
 export function signedIn() {
+    sessionStorage.removeItem('staffSession');
     sessionStorage.removeItem('plan');
     sessionStorage.removeItem('mode');
     sessionStorage.signedIn = 'yes';
@@ -12,6 +13,7 @@ export function signedIn() {
 }
 
 export function demo(employer) {
+    sessionStorage.removeItem('staffDemo');
     sessionStorage.removeItem('signedIn');
     sessionStorage.plan = employer ? 'paid' : 'free';
     sessionStorage.mode = employer ? 'Employer' : 'Employee';
