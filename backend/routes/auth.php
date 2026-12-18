@@ -1,6 +1,6 @@
 <?php
 
-// JSON: email, password, name, account_type. Also logs in. Returns the profile.
+// JSON: email, password, name, account_type, accept_terms (must be true). Also logs in. Returns the profile.
 Flight::route('POST /api/signup', function () {
     $id = (new AuthService())->signUp(Flight::request()->data->getData());
     Flight::json((new ProfileService())->getOwn($id), 201);

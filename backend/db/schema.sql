@@ -117,6 +117,7 @@ CREATE TABLE users (
     work_status ENUM('available', 'open_to_offers', 'unavailable') NOT NULL DEFAULT 'available',
     city VARCHAR(100) NULL,
     work_mode ENUM('remote', 'on_site', 'both') NULL,
+    terms_accepted_at DATETIME NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -1,6 +1,7 @@
 <?php
 
 // Your own profile. Every change returns the whole updated profile.
+// missing lists what still has to be filled in before the rest of the app opens.
 Flight::group('/api/profile', function () {
     $sendProfile = function (int $code = 200) {
         Flight::json((new ProfileService())->getOwn(Flight::get('user')['user_id']), $code);
@@ -26,6 +27,9 @@ Flight::group('/api/profile', function () {
         $sendProfile();
     });
 
+    Flight::route('GET /photo', function () {
+        (new ImageService())->send(Flight::get('user')['photo']);
+    });
     // Form field: image
     Flight::route('POST /photo', function () use ($sendProfile) {
         (new ProfileService())->setPhoto(Flight::get('user'), $_FILES['image'] ?? null);
@@ -55,9 +59,9 @@ Flight::group('/api/profile', function () {
         $certificate = (new UserCertificateDao())->getOwn(Flight::get('user')['user_id'], (int) $id);
         (new ImageService())->send($certificate['file'] ?? null);
     });
-}, [new AuthMiddleware()]);
+}, [new AuthMiddleware(completeProfile: false)]);
 
-// Other people's profiles, for anyone who is logged in
+// Other people's profiles, for anyone who is logged in and has finished their own
 Flight::group('/api/users', function () {
     Flight::route('GET /@id:[0-9]+', function (string $id) {
         $profile = (new ProfileService())->getPublic((int) $id);

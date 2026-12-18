@@ -1,10 +1,11 @@
 <?php
 
 // Use on a route: ->addMiddleware(new AuthMiddleware()) or new AuthMiddleware('company')
+// It also asks for a finished profile, unless completeProfile is false.
 // After it, Flight::get('user') is the logged-in user's row.
 class AuthMiddleware
 {
-    public function __construct(private ?string $accountType = null)
+    public function __construct(private ?string $accountType = null, private bool $completeProfile = true)
     {
     }
 
@@ -18,6 +19,9 @@ class AuthMiddleware
         }
         if ($this->accountType !== null && $user['account_type'] !== $this->accountType) {
             Flight::jsonHalt(['error' => 'Your account type cannot do this.'], 403);
+        }
+        if ($this->completeProfile && (new ProfileService())->missing($user) !== []) {
+            Flight::jsonHalt(['error' => 'Finish your profile first.'], 403);
         }
         Flight::set('user', $user);
     }

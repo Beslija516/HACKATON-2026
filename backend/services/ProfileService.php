@@ -28,6 +28,13 @@ class ProfileService
         return $user === null ? null : $this->build($user, false);
     }
 
+    /** What the user still has to fill in before they can see anything besides their own profile. */
+    public function missing(array $user): array
+    {
+        $missing = array_values(array_filter(['bio', 'city'], fn($key) => $user[$key] === null));
+        return $this->users->getWorkFields($user['user_id']) ? $missing : [...$missing, 'work_fields'];
+    }
+
     /** Changes only what is in $data: name, bio, work_status, city, work_mode */
     public function update(int $userId, array $data): void
     {
@@ -162,7 +169,7 @@ class ProfileService
             'account_type' => $user['account_type'],
             'name' => $user['name'],
             'bio' => $user['bio'],
-            'photo_url' => $user['photo'] === null ? null : "api/users/$id/photo?v=" . substr($user['photo'], 0, 8),
+            'photo_url' => $user['photo'] === null ? null : ($own ? 'api/profile' : "api/users/$id") . '/photo?v=' . substr($user['photo'], 0, 8),
             'work_status' => $user['work_status'],
             'city' => $user['city'],
             'work_mode' => $user['work_mode'],
@@ -183,7 +190,7 @@ class ProfileService
                 ] + ($own ? ['hidden' => (bool) $certificate['hidden']] : []);
             }
         }
-        return $own ? $profile + ['email' => $user['email'], 'available_badges' => $available] : $profile;
+        return $own ? $profile + ['email' => $user['email'], 'available_badges' => $available, 'missing' => $this->missing($user)] : $profile;
     }
 
     private function workFieldId(mixed $id): int
