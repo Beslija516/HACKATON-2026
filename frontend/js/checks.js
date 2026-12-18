@@ -1,9 +1,12 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { evidence } from './evidence.js';
+import { reviewForm } from './review-form.js';
+
+const labels = {ready:'Ready to start',blocked:'Blocked',needs_look:'Needs a look'};
 
 export async function showChecks(page, review=false) {
-    const labels = {ready:'Ready to start',blocked:'Blocked',needs_look:'Needs a look'};
-    for (const person of await api('/contractors')) {
+    const [people, types] = await Promise.all([api('/contractors'), api('/certificate-types')]);
+    for (const person of people) {
         if (review && person.status === 'ready') continue;
         const item = document.createElement('details');
         item.innerHTML = '<summary><img class="avatar small" alt=""><strong></strong> · <span></span></summary><p></p><ul></ul><div></div>';
@@ -11,23 +14,39 @@ export async function showChecks(page, review=false) {
         const photo = item.querySelector('img');
         photo.onerror = () => photo.remove();
         photo.src = 'api/photos/' + person.full_name.toLowerCase().replaceAll(' ','-');
-        const badge = item.querySelector('span');
-        badge.className = person.status;
-        badge.textContent = labels[person.status];
         item.querySelector('p').textContent = [person.role || 'No role', person.start_date || 'No start date'].join(' · ');
-        for (const reason of person.reasons) {
-            const li = document.createElement('li');
-            li.textContent = [reason.message,reason.certificate_type,reason.upload_id,reason.field].filter(Boolean).join(' · ');
-            item.querySelector('ul').append(li);
-        }
         const docs = item.querySelector('div');
+
+        function showStatus(result) {
+            const badge = item.querySelector('span');
+            badge.className = result.status;
+            badge.textContent = labels[result.status];
+            item.querySelector('ul').replaceChildren(...result.reasons.map(reason => {
+                const li = document.createElement('li');
+                li.textContent = [reason.message,reason.certificate_type,reason.upload_id,reason.field?.replaceAll('_',' ')].filter(Boolean).join(' · ');
+                return li;
+            }));
+        }
+        function showDocuments(result) {
+            docs.replaceChildren(...result.documents.map(doc => {
+                const box = evidence(doc);
+                if (review) {
+                    box.querySelector('article').append(reviewForm(doc, types, updated => {
+                        showStatus(updated);
+                        showDocuments(updated);
+                        item.querySelector('summary').scrollIntoView({block:'center'});
+                    }));
+                }
+                return box;
+            }));
+            if (!result.documents.length) docs.textContent = 'No documents.';
+        }
+        showStatus(person);
         item.ontoggle = async () => {
             if (!item.open || docs.childElementCount) return;
             docs.textContent = 'Loading…';
             try {
-                const result = await api('/contractors/' + encodeURIComponent(person.contractor_id));
-                docs.replaceChildren(...result.documents.map(evidence));
-                if (!result.documents.length) docs.textContent = 'No documents.';
+                showDocuments(await api('/contractors/' + encodeURIComponent(person.contractor_id)));
             } catch {
                 docs.textContent = 'Documents unavailable. Reopen to retry.';
             }
@@ -36,4 +55,3 @@ export async function showChecks(page, review=false) {
     }
     if (!page.querySelector('details')) page.append('No cases.');
 }
-

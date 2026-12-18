@@ -1,5 +1,6 @@
 ﻿import { jobs, candidates } from './demo-hiring.js';
 import { people } from './people.js';
+import { api } from './api.js';
 
 const demoApplications = [
     { job: 'Supplier audit', city: 'Sarajevo', status: 'Accepted' },
@@ -59,19 +60,43 @@ function employeeView(metrics, panels) {
     list(panels, 'Verification status', [[people[0][0], people[0][6] ? '✓ Verified' : 'Pending review']]);
 }
 
+async function companyView(user, metrics, panels) {
+    const jobs = await api('/jobs?user_id=' + user.user_id);
+    const applicants = (await Promise.all(jobs.map(async job =>
+        (await api('/jobs/' + job.job_id + '/applications')).map(item => [item.profile.name, job.title])))).flat();
+    metric(metrics, 'Active listings', jobs.length);
+    metric(metrics, 'Applicants', applicants.length);
+    list(panels, 'Your listings', jobs.map(job => [job.title, job.start_date]), 'No listings yet.');
+    list(panels, 'Applicants', applicants, 'No applicants yet.');
+}
+
+async function workerView(user, metrics, panels) {
+    const jobs = user.missing.length ? [] : await api('/jobs');
+    const applied = jobs.filter(job => job.applied);
+    metric(metrics, 'Open jobs', jobs.length);
+    metric(metrics, 'Applications sent', applied.length);
+    metric(metrics, 'Certificates', user.certificates.length);
+    list(panels, 'Jobs you applied for', applied.map(job => [job.title, job.company + ' · ' + job.start_date]), 'No applications yet.');
+    list(panels, 'Your certificates', user.certificates.map(item => [item.title, item.checked ? 'Checked' : 'Not checked yet']), 'No certificates yet.');
+}
+
 export async function show(page, preview) {
-    const hiring = sessionStorage.plan === 'paid' && sessionStorage.mode === 'Employer';
-    page.querySelector('#role').textContent = hiring ? 'Employer' : 'Employee';
-    const render = hiring ? employerView : employeeView;
-    render(page.querySelector('#metrics'), page.querySelector('#activity'));
-    if (preview) return;
+    const metrics = page.querySelector('#metrics');
+    const panels = page.querySelector('#activity');
+    const role = page.querySelector('#role');
+    if (preview) {
+        const hiring = sessionStorage.plan === 'paid' && sessionStorage.mode === 'Employer';
+        role.textContent = (hiring ? 'Employer' : 'Employee') + ' · Demo';
+        (hiring ? employerView : employeeView)(metrics, panels);
+        return;
+    }
+    const user = await api('/profile');
+    const company = user.account_type === 'company';
+    role.textContent = user.name;
+    await (company ? companyView : workerView)(user, metrics, panels);
+    if (!company) return;
     const checks = page.querySelector('#checks');
     checks.hidden = false;
-    const results = checks.querySelector('div');
-    try {
-        const { showChecks } = await import('./checks.js');
-        await showChecks(results);
-    } catch {
-        results.textContent = 'Contractor checks unavailable.';
-    }
+    const { showChecks } = await import('./checks.js');
+    await showChecks(checks.querySelector('div'));
 }

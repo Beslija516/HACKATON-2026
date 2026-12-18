@@ -1,5 +1,5 @@
-﻿import { api } from './api.js';
-import { send, signedIn, demo } from './login.js';
+﻿import { send, signedIn, demo } from './login.js';
+import { fieldRows } from './field-picker.js';
 
 export async function show(page, preview) {
     const form = page.querySelector('form');
@@ -15,6 +15,7 @@ export async function show(page, preview) {
     }
     form.onsubmit = event => event.preventDefault();
     let options;
+    let rows;
     if (preview) {
         inputs.password.disabled = true;
         inputs.password.closest('label').hidden = true;
@@ -24,13 +25,12 @@ export async function show(page, preview) {
         status.textContent = 'Demo · No account will be created';
         options = ['IT','Marketing','Quality testing','Food','Safety'].map((name,i) => ({name,work_field_id:i+1}));
     } else {
-        options = await api('/work-fields');
+        rows = fieldRows(fields, add);
         const terms = await fetch('views/terms.html');
         if (!terms.ok) throw Error('Terms unavailable');
         page.querySelector('#terms-text').innerHTML = await terms.text();
     }
-    if (!options.length) throw Error('No fields available');
-    const limit = Math.min(3,options.length);
+    const limit = 3;
     function refresh() {
         const selected = [...fields.querySelectorAll('select')].map(s => s.value);
         for (const option of fields.querySelectorAll('option')) {
@@ -58,8 +58,10 @@ export async function show(page, preview) {
         refresh();
         return select;
     }
-    add.onclick = () => addField().focus();
-    addField();
+    if (preview) {
+        add.onclick = () => addField().focus();
+        addField();
+    }
     button.disabled = false;
     let created = false;
     form.onsubmit = async event => {
@@ -70,10 +72,7 @@ export async function show(page, preview) {
             return;
         }
         if (preview) return demo(inputs.account_type.value === 'company');
-        const work_fields = [...fields.children].map(row => ({
-            work_field_id: Number(row.querySelector('select').value),
-            years: row.querySelector('input').valueAsNumber
-        }));
+        const work_fields = rows.values();
         button.disabled = true;
         status.textContent = 'Saving…';
         try {

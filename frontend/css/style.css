@@ -106,3 +106,10 @@ nav a{min-height:24px}
 .benefits h3{margin-top:16px}
 .benefits p,.about p{margin-bottom:0;color:#425f65}
 @media(max-width:760px){.welcome,.about{grid-template-columns:1fr}.about{gap:0}.welcome aside strong{font-size:48px}}
+.picker{position:relative;display:block}
+.picker .options{position:absolute;z-index:5;top:100%;left:0;right:0;max-height:240px;overflow:auto;background:white;border:1px solid var(--line);border-radius:10px;padding:6px;font-weight:400;box-shadow:0 14px 40px #006b6022}
+.picker .options button{display:block;width:100%;text-align:left;background:white;color:var(--ink);padding:9px 10px}
+.picker .options button:is(:hover,:focus){background:var(--mint)}
+.check{display:flex;align-items:center;gap:8px;font-weight:400}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+[hidden]{display:none!important}
