@@ -2,7 +2,7 @@
 import { card, people, certificateBadge } from './people.js';
 export function show(page, preview) {
     const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
-    if (!preview && id === null && sessionStorage.signedIn === 'yes') return account(page);
+    if (!preview && id === null) return account(page);
     const person = people[id ?? 0];
     if (!Array.isArray(person)) {
         page.textContent = 'Profile unavailable.';

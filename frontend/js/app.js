@@ -39,9 +39,14 @@ async function openPage() {
             return;
         }
         await script.show(root, preview);
-    } catch {
+    } catch (error) {
+        if (error.status === 401) {
+            location.hash = 'login';
+            return;
+        }
 
         root.innerHTML = '<p role="alert">Could not load this page.</p><button>Try again</button>';
+        if (error.status === 403) root.querySelector('p').textContent = error.message;
         root.querySelector('button').onclick = openPage;
     } finally {
         loading.remove();

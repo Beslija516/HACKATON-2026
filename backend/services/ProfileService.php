@@ -31,7 +31,7 @@ class ProfileService
     /** What the user still has to fill in before they can see anything besides their own profile. */
     public function missing(array $user): array
     {
-        $missing = array_values(array_filter(['bio', 'city'], fn($key) => $user[$key] === null));
+        $missing = $user['city'] === null ? ['city'] : [];
         return $this->users->getWorkFields($user['user_id']) ? $missing : [...$missing, 'work_fields'];
     }
 

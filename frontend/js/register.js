@@ -25,6 +25,9 @@ export async function show(page, preview) {
         options = ['IT','Marketing','Quality testing','Food','Safety'].map((name,i) => ({name,work_field_id:i+1}));
     } else {
         options = await api('/work-fields');
+        const terms = await fetch('views/terms.html');
+        if (!terms.ok) throw Error('Terms unavailable');
+        page.querySelector('#terms-text').innerHTML = await terms.text();
     }
     if (!options.length) throw Error('No fields available');
     const limit = Math.min(3,options.length);

@@ -9,8 +9,8 @@ export async function showChecks(page, review=false) {
         item.innerHTML = '<summary><img class="avatar small" alt=""><strong></strong> · <span></span></summary><p></p><ul></ul><div></div>';
         item.querySelector('strong').textContent = person.full_name;
         const photo = item.querySelector('img');
-        photo.src = 'api/photos/' + person.full_name.toLowerCase().replace(/ /g,'-');
         photo.onerror = () => photo.remove();
+        photo.src = 'api/photos/' + person.full_name.toLowerCase().replaceAll(' ','-');
         const badge = item.querySelector('span');
         badge.className = person.status;
         badge.textContent = labels[person.status];
@@ -36,3 +36,4 @@ export async function showChecks(page, review=false) {
     }
     if (!page.querySelector('details')) page.append('No cases.');
 }
+
