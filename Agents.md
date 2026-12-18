@@ -6,7 +6,7 @@ We are a team of 4 building one app at a hackathon. Each of us works with our ow
 
 Repo: https://github.com/Beslija516/HACKATON-2026.
 Event: Burch SaaS Hackathon, team card 3
-Stack: [FRONTEND / BACKEND / DATABASE / HOSTING / AI MODEL]
+Stack: plain HTML/CSS/JS frontend, FlightPHP backend (routes -> services -> dao), MySQL. Hosting: [NOT DECIDED]. AI model: [NOT DECIDED]. `README.md` says how to run it and add a feature.
 
 Contractors, vendors and volunteers upload their certificates, permits and safety clearances. CertTrack flags anything expired, missing or wrong for the role before work starts.
 
@@ -23,7 +23,14 @@ Contractors, vendors and volunteers upload their certificates, permits and safet
 - A dashboard with one status per contractor, the reason, and the document behind it
 - A review queue where a person confirms or corrects anything the AI found unclear
 
-**Not building:** logins and permissions, payments, sending real emails, a native mobile app. [EDIT IF THE TEAM DECIDES OTHERWISE]
+**The full product** is described in the file `project structure`. Build it in this order, and start a step only when the one before it works:
+1. The must-haves above
+2. Sign-up, login and profiles
+3. Companies browse and filter people
+4. Job posts and applying
+5. Chat
+
+**Not building:** payments, sending real emails, a native mobile app.
 
 **The demo we will show:** upload a certificate -> the AI reads it and shows its evidence -> the dashboard shows who is ready, needs a look or is blocked, and why -> an unclear scan goes to a person, who resolves it.
 
@@ -111,14 +118,15 @@ Check the current time before starting a task. If it probably won't fit before t
 
 | Area | Owner | Folders/files |
 |---|---|---|
-| Upload and AI reading | [NAME] | [PATHS] |
-| Data model, status rules, testing | [NAME] | [PATHS] |
-| Interface: dashboard, review queue, upload screen | [NAME] | [PATHS] |
+| Upload and AI reading | [NAME] | `AiReaderService.php`, and the upload files in `backend/routes`, `services` and `dao` |
+| Data model, status rules, testing | [NAME] | `backend/db/`, `StatusService.php`, the contractor and review files in `backend/`, `docs/test-results.md` |
+| Interface: dashboard, review queue, upload screen | [NAME] | `frontend/` |
 | Business plan, finances, presentation | [NAME] | `business/` |
+| Steps 2-5 of the full product | [NAME] | new files for each feature, `AuthMiddleware.php` |
 
 The team: Miraj, Mia, Merjem, Hana.
 
-Shared files, used by everyone: this file, the shared data shape, [DB SCHEMA, package.json, CONFIG, GLOBAL STYLES]
+Shared files, used by everyone: this file, the shared data shape, `backend/db/schema.sql`, `backend/composer.json`, `backend/config.php`, `backend/.env.example`, `backend/index.php`, `BaseDao.php`, `frontend/index.html`, `frontend/js/app.js`, `frontend/js/api.js`, `frontend/css/style.css`
 
 At the start of a conversation, ask whether you're working with Miraj, Mia, Merjem or Hana if you don't know. You work only on their area.
 
