@@ -27,7 +27,7 @@ export function show(page) {
                 return;
             }
             sessionStorage.setItem(key,message.value.trim());
-            status.textContent = 'Saved locally for ' + first + '.';
+            status.textContent = 'Draft saved for ' + first + '.';
         };
     } else {
         page.querySelector('#contact').remove();
@@ -44,7 +44,7 @@ export function show(page) {
         employer.disabled = !paid;
         function mode(hiring) {
             sessionStorage.mode = hiring && paid ? 'Employer' : 'Employee';
-            employee.classList.toggle('secondary', sessionStorage.mode !== 'Employee');
+            employee.setAttribute('aria-pressed', String(!hiring)); employer.setAttribute('aria-pressed', String(hiring)); employee.classList.toggle('secondary', sessionStorage.mode !== 'Employee');
             employer.classList.toggle('secondary', sessionStorage.mode !== 'Employer');
             page.querySelector('#plan').textContent = !paid ? 'Employer requires a paid account.' :
                 hiring ? 'I want to find others.' : 'I want to be found.';
@@ -56,13 +56,13 @@ export function show(page) {
     function renderTabs() {
         const feed = page.querySelector('#feed');
         posts.onclick = () => {
-            posts.className = '';
+            posts.setAttribute('aria-pressed','true'); certificates.setAttribute('aria-pressed','false'); posts.className = '';
             certificates.className = 'secondary';
             feed.innerHTML = person !== people[0] ? '<article>No posts yet.</article>' : '<article><small>Lejla Hadžić · Sarajevo</small><h2>Available for supplier audits</h2>I have openings for on-site quality reviews on Mondays and Tuesdays.</article>';
         };
         certificates.onclick = () => {
             posts.className = 'secondary';
-            certificates.className = '';
+            posts.setAttribute('aria-pressed','false'); certificates.setAttribute('aria-pressed','true'); certificates.className = '';
             feed.innerHTML = '<div class="grid">'+person[4].map(type =>
                 '<article><svg viewBox="0 0 260 150" role="img" aria-label="Demo certificate illustration"><rect width="260" height="150" fill="#e2f3ee"/><rect x="42" y="16" width="176" height="118" fill="white"/><path stroke="#82aba3" stroke-width="4" d="M75 78h110M75 90h75M75 102h60"/><text x="130" y="58" text-anchor="middle" font-size="20">'+type+'</text><circle cx="183" cy="105" r="15" fill="#006b60"/></svg><div class="row">'+certificateBadge(type)+(person[6] ? '<span class="tag">✓ Valid</span>' : '<small>Pending review</small>')+'</div><small>'+person[0]+' · Demo</small></article>').join('')+'</div>';
         };

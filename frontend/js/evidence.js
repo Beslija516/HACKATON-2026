@@ -1,7 +1,7 @@
 ﻿export function evidence(doc) {
     const box = document.createElement('div');
     box.className = 'split';
-    box.innerHTML = '<a target="_blank" rel="noopener"><img></a><article></article>';
+    box.innerHTML = '<a target="_blank" rel="noopener"><img loading="lazy" decoding="async"></a><article></article>';
     const image = box.querySelector('img');
     image.src = 'api/uploads/' + encodeURIComponent(doc.upload_id) + '/image';
     image.alt = doc.declared_type;
