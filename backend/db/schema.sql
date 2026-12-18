@@ -1,6 +1,6 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
-DROP TABLE IF EXISTS user_badges, user_certificates, user_work_fields, users, certificate_standards,
+DROP TABLE IF EXISTS jobs, user_badges, user_certificates, user_work_fields, users, certificate_standards,
     document_reviews, document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
@@ -169,4 +169,25 @@ CREATE TABLE user_badges (
     position INT NOT NULL,
     PRIMARY KEY (user_id, badge),
     FOREIGN KEY (user_id) REFERENCES users (user_id)
+);
+
+-- salary NULL means the company didn't state it. required_certificates is a list of names.
+CREATE TABLE jobs (
+    job_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description VARCHAR(2000) NOT NULL,
+    work_field_id INT NOT NULL,
+    work_mode ENUM('remote', 'on_site', 'both') NOT NULL,
+    city VARCHAR(100) NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    working_hours VARCHAR(100) NULL,
+    salary DECIMAL(10, 2) NULL,
+    salary_per ENUM('hour', 'day', 'month', 'job') NULL,
+    people_needed INT NOT NULL,
+    required_certificates JSON NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id),
+    FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id)
 );
