@@ -7,7 +7,7 @@ export async function show(page) {
         message.textContent = contractors.length ? '' : 'No contractors yet.';
         for (const contractor of contractors) {
             const row = page.querySelector('tbody').insertRow();
-            for (const field of ['name', 'role', 'start_date']) {
+            for (const field of ['full_name', 'role', 'start_date']) {
                 row.insertCell().textContent = contractor[field] ?? 'Missing';
             }
         }

@@ -6,7 +6,7 @@ Needs PHP 8.1+, Composer and MySQL. With XAMPP, start MySQL only, not Apache.
 
 1. `cd backend` and `composer install`
 2. Copy `.env.example` to `.env` and fill it in
-3. Import `backend/db/schema.sql` (in phpMyAdmin, or `mysql -u root < db/schema.sql`)
+3. From the repo root: `php backend/db/load.php`. It creates the tables and loads the sample pack. Running it again resets all data.
 4. From the repo root:
    `php -d upload_max_filesize=20M -d post_max_size=25M -S localhost:8000 -t frontend backend/index.php`
 5. Open http://localhost:8000
