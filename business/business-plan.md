@@ -36,13 +36,15 @@ First month free. Typical company (estimate: 8 tracked workers, 3 in 10 buy a fe
 | Salaries | Months 1–6 founders unpaid; months 7–12 two founders part-time; from month 13 + 1 full-time sales/support | average BiH gross wage 2.634 KM (BHAS, Q2 2026) + 10,5% employer contributions (estimate) |
 | Company setup (once) | 1.500 KM | estimate |
 
-## Projection (Jan 2027 – Dec 2028)
-| | Year 1 (2027) | Year 2 (2028) |
-|---|---|---|
-| Hiring companies at year end | 30 | 82 |
-| Revenue | 18.462 KM | 89.793 KM |
-| Costs | 26.585 KM | 82.422 KM |
-| Result | −8.123 KM | +7.371 KM |
+## Projection
+| Year | Hiring companies (year end) | Revenue | Costs | Result |
+|---|---|---|---|---|
+| 2026 | 0 (prototype at the hackathon) | 0 KM | 0 KM | 0 KM |
+| 2027 | 30 | 18.462 KM | 26.585 KM | −8.123 KM |
+| 2028 | 83 | 89.793 KM | 82.422 KM | +7.371 KM |
+| 2029 | 142 | 188.517 KM | 121.600 KM | +66.917 KM |
+
+2029 assumes 7 new hiring companies a month and one more hire (a developer). In 2029 revenue passes 100.000 KM, so we register for PDV and customers pay 117 KM incl. PDV; our revenue stays 100 KM.
 
 Year 2 revenue: 69% subscriptions, 28% team tracking, 3% featured posts.
 
