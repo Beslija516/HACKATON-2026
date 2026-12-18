@@ -1,10 +1,10 @@
 ﻿const page = document.querySelector('#page');
-const routes = ['home','profile','login','register','dashboard','upload','review'];
+const routes = ['welcome','home','profile','login','register','dashboard','upload','review'];
 async function openPage() {
     const requested = location.hash.slice(1).split('?')[0];
-    const name = routes.includes(requested) ? requested : 'home';
+    const name = routes.includes(requested) ? requested : 'welcome';
     for (const link of document.querySelectorAll('nav a')) {
-        const active = link.hash === location.hash || (!requested && link.hash === '#home');
+        const active = link.hash === location.hash;
         link.classList.toggle('active', active);
         if (active) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
