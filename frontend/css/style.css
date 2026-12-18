@@ -131,3 +131,25 @@ nav a{min-height:24px}
 .certificate{margin:0}
 .certificate img{display:block;width:100%;border:1px solid var(--line);margin-bottom:10px}
 .no-navigation nav,.no-navigation header .row,.no-navigation footer .row .row{display:none}
+/* Phones. Text under 16px in an input makes iPhones zoom in, and links need about 44px to be easy to tap. */
+.tags>label{margin:0}
+@media(max-width:760px),(pointer:coarse){
+input,select,textarea{font-size:16px}
+nav a,footer a,.welcome .tags a,.row>a:not(.tag),section>a{display:inline-flex;align-items:center;min-height:44px}
+summary{padding:10px 0;margin:-10px 0}
+.check{min-height:40px;margin-bottom:0}
+}
+@media(max-width:760px){
+header{padding:10px 16px;gap:2px 12px}
+nav{padding:0;margin-bottom:-8px;gap:4px 10px;justify-content:space-between;font-size:13px;scrollbar-width:none}
+article,.panel,details{padding:18px}
+footer .row{gap:0 16px}
+#metrics{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+#metrics article{padding:14px}
+#metrics h2{font-size:14px;overflow-wrap:normal}
+#metrics strong{font-size:30px}
+}
+@media(min-width:361px) and (max-width:760px){
+.filters{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.filters>:first-child,.filters>:last-child:nth-child(even){grid-column:1/-1}
+}

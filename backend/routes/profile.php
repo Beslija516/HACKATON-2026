@@ -85,4 +85,4 @@ Flight::route('GET /api/profile-options', function () {
         'work_modes' => ProfileService::WORK_MODES,
         'certificate_standards' => (new UserCertificateDao())->getStandards(),
     ]);
-});
+})->addMiddleware(new AuthMiddleware(completeProfile: false));
