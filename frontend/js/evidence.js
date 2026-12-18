@@ -3,7 +3,7 @@
     box.className = 'split';
     box.innerHTML = '<a target="_blank" rel="noopener"><img></a><article></article>';
     const image = box.querySelector('img');
-    image.src = '/api/uploads/' + encodeURIComponent(doc.upload_id) + '/image';
+    image.src = 'api/uploads/' + encodeURIComponent(doc.upload_id) + '/image';
     image.alt = doc.declared_type;
     image.parentElement.href = image.src;
     function line(tag,text) {
