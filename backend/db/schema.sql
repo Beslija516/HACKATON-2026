@@ -1,6 +1,6 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
-DROP TABLE IF EXISTS jobs, user_badges, user_certificates, user_work_fields, users, certificate_standards,
+DROP TABLE IF EXISTS job_applications, jobs, user_badges, user_certificates, user_work_fields, users, certificate_standards,
     document_reviews, document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
@@ -190,4 +190,14 @@ CREATE TABLE jobs (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (user_id),
     FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id)
+);
+
+CREATE TABLE job_applications (
+    job_id INT NOT NULL,
+    user_id INT NOT NULL,
+    message VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (job_id, user_id),
+    FOREIGN KEY (job_id) REFERENCES jobs (job_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
 );

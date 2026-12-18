@@ -7,8 +7,9 @@ class JobService
     /**
      * Jobs that haven't ended. Filters, all optional: search, work_field_id, city, work_mode,
      * salary_per with min_salary, from and to (the job fits between these dates), user_id (one company's jobs).
+     * applied says whether this user has applied.
      */
-    public function search(array $filters): array
+    public function search(int $userId, array $filters): array
     {
         $get = function (string $key) use ($filters): ?string {
             return ProfileService::text($filters[$key] ?? null, 100, str_replace('_', ' ', $key));
@@ -42,7 +43,11 @@ class JobService
         if (($to = $get('to')) !== null) {
             $conditions['j.end_date <= ?'] = [$this->date($to, 'to date')];
         }
-        return (new JobDao())->find($conditions);
+        $applied = (new JobApplicationDao())->getJobIds($userId);
+        return array_map(
+            fn($job) => $job + ['applied' => in_array($job['job_id'], $applied, true)],
+            (new JobDao())->find($conditions)
+        );
     }
 
     public function create(int $userId, array $data): array
