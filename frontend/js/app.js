@@ -24,6 +24,20 @@ async function openPage() {
         root.innerHTML = template;
         document.title = (root.querySelector('h1')?.textContent || 'Profile') + ' | CertTrack';
         page.focus();
+        // VS Code Live Server serves this directory as static files without Flight.
+        const preview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+            && location.port === '5500' && location.pathname.startsWith('/frontend/');
+        if (preview && ['dashboard','review','upload'].includes(name)) {
+            const notice = document.createElement('p');
+            notice.setAttribute('role','status');
+            notice.textContent = 'This page requires the CertTrack server.';
+            const link = document.createElement('a');
+            link.className = 'action';
+            link.href = 'http://localhost:8000/#' + name;
+            link.textContent = 'Open in CertTrack';
+            root.replaceChildren(root.querySelector('h1'),notice,link);
+            return;
+        }
         await script.show(root);
     } catch (error) {
         console.error(error);
