@@ -47,7 +47,7 @@ export function show(page) {
             employee.setAttribute('aria-pressed', String(!hiring)); employer.setAttribute('aria-pressed', String(hiring)); employee.classList.toggle('secondary', sessionStorage.mode !== 'Employee');
             employer.classList.toggle('secondary', sessionStorage.mode !== 'Employer');
             page.querySelector('#plan').textContent = !paid ? 'Employer requires a paid account.' :
-                hiring ? 'I want to find others.' : 'I want to be found.';
+                '';
         }
         employee.onclick = () => mode(false);
         employer.onclick = () => mode(true);
