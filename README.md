@@ -100,6 +100,20 @@ Plain HTML, CSS and JavaScript, a FlightPHP backend and MySQL.
 - Frontend: add `views/x.html` and `js/x.js` with a `show(page)` function, and add `x` to `privateRoutes` in `js/app.js`. The page opens at `#x`.
 - Write addresses without a slash at the start (`api/uploads`, not `/api/uploads`), or they break in a subfolder.
 
+### Shared data shape
+
+Each document the AI reads:
+- `upload_id`, `contractor_id`, `declared_type`
+- `document_type`, `holder_name`, `document_number`, `issue_date`, `expiry_date`, `verified_by`. Each has a `value` (or null) and `evidence` (the exact text seen on the document).
+- `unclear`: the fields that couldn't be read with certainty, or are printed but left blank, and why. A field this kind of document doesn't have is null and isn't listed here.
+
+Each contractor's result:
+- `contractor_id`
+- `status`: `ready`, `needs_look` or `blocked`
+- `reasons`: a list, each with `message`, `certificate_type`, `upload_id` (null if the certificate is missing) and `field`
+
+Dates are `YYYY-MM-DD`.
+
 ## Not finished
 
 - Job posts and applying work in the API, but have no page.

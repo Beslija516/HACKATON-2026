@@ -35,7 +35,7 @@ class AiReaderService
         'jul' => 7, 'aug' => 8, 'sep' => 9, 'sept' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12,
     ];
 
-    /** Returns one document in the shared data shape from Agents.md. Throws if Tesseract can't run. */
+    /** Returns one document in the shared data shape from README.md. Throws if Tesseract can't run. */
     public function read(array $upload): array
     {
         $path = Flight::get('config')['uploads_dir'] . '/' . $upload['file'];

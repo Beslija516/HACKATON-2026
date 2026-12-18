@@ -33,7 +33,7 @@ CREATE TABLE uploads (
     FOREIGN KEY (contractor_id) REFERENCES contractors (contractor_id)
 );
 
--- reading holds the AI's result exactly as in the shared data shape in Agents.md
+-- reading holds the AI's result exactly as in the shared data shape in README.md
 CREATE TABLE document_readings (
     upload_id VARCHAR(50) PRIMARY KEY,
     reading JSON NOT NULL,

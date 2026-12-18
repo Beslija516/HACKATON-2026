@@ -12,6 +12,4 @@ return [
     'db_name' => $get('DB_NAME', 'certtrack'),
     'db_user' => $get('DB_USER', 'root'),
     'db_password' => $get('DB_PASSWORD'),
-    'ai_api_key' => $get('AI_API_KEY'),
-    'ai_model' => $get('AI_MODEL'),
 ];

@@ -21,7 +21,7 @@ class StatusService
     }
 
     /**
-     * Returns contractor_id, status and reasons, in the shared data shape from Agents.md.
+     * Returns contractor_id, status and reasons, in the shared data shape from README.md.
      * Each document is an upload with a 'reading', which is null if it has not been read,
      * and a 'review', which is null if nobody has reviewed it.
      */
