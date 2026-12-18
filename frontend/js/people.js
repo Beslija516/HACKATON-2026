@@ -7,10 +7,19 @@ export const people = [
     ['Mia Begić','Site supervisor','Sarajevo',3,['First aid'],'I supervise on-site installation teams.',false],
     ['Dino Babić','Environmental engineer','Mostar',10,['ISO 14001'],'I support environmental compliance projects.',true]
 ];
-export function card([name,role,city,years,certs,bio,verified]) {
+export function certificateBadge(type,selected='') {
+    const level = !selected ? '' : type === selected ? 'match' : 'other';
+    const label = level === 'match' ? 'Matches filter' : level === 'other' ? 'Other certificate' : 'Certificate';
+    return '<span class="tag cert '+level+'" title="'+label+'">'+
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="'+label+'">'+
+        '<circle cx="12" cy="9" r="7"/><path d="M8 15 6 22l6-3 6 3-2-7"/>'+
+        (level === 'match' ? '<path d="M12 5v8M8 9h8M9 6l6 6M9 12l6-6"/>' : '<circle cx="12" cy="9" r="2"/>')+
+        '</svg>'+type+'</span>';
+}
+export function card([name,role,city,years,certs,bio,verified],selected) {
     return '<div class="row"><span class="avatar">'+name.split(' ').map(s=>s[0]).join('')+'</span>'+
         (verified?'<span class="tag">✓ Verified</span>':'<small>Pending review</small>')+
         '</div><h2 class="tags">'+name+'</h2><strong>'+role+'</strong><p class="muted">'+bio+
         '</p><div class="tags"><span class="tag blue">⌖ '+city+'</span><span class="tag blue">'+years+
-        ' years in field</span></div><hr><div class="tags">'+certs.map(c=>'<span class="tag">'+c+'</span>').join('')+'</div>';
+        ' years in field</span></div><hr><div class="tags">'+certs.map(c=>certificateBadge(c,selected)).join('')+'</div>';
 }

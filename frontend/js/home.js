@@ -15,9 +15,9 @@ export function show(page) {
         if (!matches.length) grid.textContent = 'No matches. Try fewer filters.';
         for (const person of matches) {
             const item = document.createElement('article');
-            item.innerHTML = card(person)+'<button class="secondary">View profile →</button>';
+            item.innerHTML = card(person,cert.value)+'<button class="secondary">View profile →</button>';
             item.querySelector('button').onclick = () => {
-                dialog.innerHTML = card(person)+'<p>Demo profile · Verified means at least one valid, checked certificate and no pending reviews.</p><button>Close</button>';
+                dialog.innerHTML = card(person,cert.value)+'<p>Demo profile · Verified means at least one valid, checked certificate and no pending reviews.</p><button>Close</button>';
                 dialog.querySelector('button').onclick = () => dialog.close();
                 dialog.showModal();
             };

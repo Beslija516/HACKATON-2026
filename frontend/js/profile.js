@@ -1,4 +1,4 @@
-﻿import { card, people } from './people.js';
+﻿import { card, people, certificateBadge } from './people.js';
 export function show(page) {
     const paid = sessionStorage.plan === 'paid';
     page.querySelector('#identity').innerHTML = card(people[0]);
@@ -24,7 +24,7 @@ export function show(page) {
         posts.className = 'secondary';
         certificates.className = '';
         feed.innerHTML = '<div class="grid">'+people[0][4].map(type =>
-            '<article><svg viewBox="0 0 260 150" role="img" aria-label="Demo certificate illustration"><rect width="260" height="150" fill="#e2f3ee"/><rect x="42" y="16" width="176" height="118" fill="white"/><path stroke="#82aba3" stroke-width="4" d="M75 78h110M75 90h75M75 102h60"/><text x="130" y="58" text-anchor="middle" font-size="20">'+type+'</text><circle cx="183" cy="105" r="15" fill="#006b60"/></svg><div class="row"><strong>'+type+'</strong><span class="tag">✓ Valid</span></div><small>Lejla Hadžić · Demo</small></article>').join('')+'</div>';
+            '<article><svg viewBox="0 0 260 150" role="img" aria-label="Demo certificate illustration"><rect width="260" height="150" fill="#e2f3fa"/><rect x="42" y="16" width="176" height="118" fill="white"/><path stroke="#B2CBD3" stroke-width="4" d="M75 78h110M75 90h75M75 102h60"/><text x="130" y="58" text-anchor="middle" font-size="20">'+type+'</text><circle cx="183" cy="105" r="15" fill="#008DB9"/></svg><div class="row">'+certificateBadge(type)+'<span class="tag">✓ Valid</span></div><small>Lejla Hadžić · Demo</small></article>').join('')+'</div>';
     };
     posts.click();
 }
