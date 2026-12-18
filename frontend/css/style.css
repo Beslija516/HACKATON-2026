@@ -43,3 +43,5 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 footer{margin-top:auto;background:var(--ink);color:white;padding:24px 4%;font-size:14px}
 footer>.row{max-width:1140px;margin:auto}
 footer span,footer a:hover{color:var(--mint)}
+img.avatar{object-fit:cover;padding:0}
+.avatar.small{display:inline-block;width:32px;height:32px;vertical-align:middle;margin-right:10px}

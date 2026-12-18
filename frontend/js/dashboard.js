@@ -6,8 +6,11 @@ export async function show(page, review=false) {
     for (const person of await api('/contractors')) {
         if (review && person.status === 'ready') continue;
         const item = document.createElement('details');
-        item.innerHTML = '<summary><strong></strong> · <span></span></summary><p></p><ul></ul><div></div>';
+        item.innerHTML = '<summary><img class="avatar small" alt=""><strong></strong> · <span></span></summary><p></p><ul></ul><div></div>';
         item.querySelector('strong').textContent = person.full_name;
+        const photo = item.querySelector('img');
+        photo.src = 'img/profiles/' + person.full_name.toLowerCase().replace(/ /g,'-') + '.png';
+        photo.onerror = () => photo.remove();
         const badge = item.querySelector('span');
         badge.className = person.status;
         badge.textContent = labels[person.status];
