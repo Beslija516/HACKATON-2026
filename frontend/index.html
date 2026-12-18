@@ -10,20 +10,20 @@
 <link rel="manifest" href="site.webmanifest">
 <header>
 <a class="brand" href="#welcome"><b aria-hidden="true">✓</b> CertTrack</a>
-<nav>
+<nav hidden>
 <a href="#home">Discover</a><a href="#profile">My profile</a>
 <a href="#dashboard">Dashboard</a><a href="#upload">Upload</a>
 </nav>
-<div class="row"><a class="action secondary" href="#register">Register</a><a class="action" href="#login">Sign in</a></div>
+<button id="logout" class="secondary" hidden>Sign out</button><div class="row" id="guest-links"><a class="action secondary" href="#register">Register</a><a class="action" href="#login">Sign in</a></div>
 </header>
 <main id="page" tabindex="-1"><noscript>Enable JavaScript to use CertTrack.</noscript></main>
 <footer>
     <div class="row">
         <span>&copy; 2026 CertTrack</span>
         <div class="row">
-            <a href="#home">Discover</a>
-            <a href="#profile">My profile</a>
-            <a href="#upload">Upload certificate</a><a href="#review">Staff review</a>
+            <a hidden data-private href="#home">Discover</a>
+            <a hidden data-private href="#profile">My profile</a>
+            <a hidden data-private href="#upload">Upload certificate</a><a href="#review">Staff review</a>
         </div>
     </div>
 </footer>
