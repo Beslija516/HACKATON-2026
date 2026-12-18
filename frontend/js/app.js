@@ -1,20 +1,22 @@
-// #upload loads views/upload.html, then runs show() from js/upload.js
-const page = document.getElementById('page');
-
+﻿const page = document.querySelector('#page');
 async function openPage() {
-    const name = location.hash.slice(1) || 'dashboard';
+    const name = location.hash.slice(1) || 'home';
     if (!/^[a-z-]+$/.test(name)) return;
+    for (const link of document.querySelectorAll('nav a')) {
+        link.classList.toggle('active', link.hash === '#' + name);
+    }
+    const root = document.createElement('section');
+    page.replaceChildren(root);
     try {
-        const script = await import(`./${name}.js`);
-        const response = await fetch(`views/${name}.html`);
-        if (!response.ok) throw new Error(`views/${name}.html not found`);
-        page.innerHTML = await response.text();
-        await script.show(page);
+        const script = await import('./' + name + '.js');
+        const response = await fetch('views/' + name + '.html');
+        if (!response.ok) throw Error('Page unavailable');
+        root.innerHTML = await response.text();
+        await script.show(root);
     } catch (error) {
         console.error(error);
-        page.textContent = 'This page could not be loaded.';
+        root.append('Unable to load data. Check the server and try again.');
     }
 }
-
 window.addEventListener('hashchange', openPage);
 openPage();
