@@ -1,5 +1,7 @@
 ﻿import { people, card } from './people.js';
-export function show(page) {
+import { discover } from './person.js';
+export function show(page, preview) {
+    if (!preview) return discover(page);
     const [query,cert,years,city] = page.querySelectorAll('input,select');
     const grid = page.querySelector('.grid');
 

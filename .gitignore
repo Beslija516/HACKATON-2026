@@ -3,6 +3,7 @@ backend/vendor/
 backend/uploads/*
 !backend/uploads/.gitkeep
 !backend/uploads/profiles/
+!backend/uploads/certificates/
 .DS_Store
 .idea/
 .vscode/
