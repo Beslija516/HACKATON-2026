@@ -3,6 +3,11 @@
 // The types an uploader can pick: {"Hot Work Certificate": "safety", ...}
 Flight::route('GET /api/certificate-types', function () {
     Flight::json((new CertificateTypeDao())->getCategories());
+})->addMiddleware(function () {
+    // Review staff have their own sign-in, without a user account
+    AuthService::startSession();
+    $staff = isset($_SESSION['staff_email']);
+    ($staff ? new ReviewMiddleware() : new AuthMiddleware(completeProfile: false))->before();
 });
 
 // Form fields: contractor_id, declared_type, image
