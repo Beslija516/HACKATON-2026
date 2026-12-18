@@ -8,7 +8,7 @@ export const people = [
     ['Dino Babić','Environmental engineer','Mostar',10,['ISO 14001'],'I support environmental compliance projects.',true,'oliver-grant']
 ];
 export function card([name,role,city,years,certs,bio,verified,photo]) {
-    return '<div class="row">'+(photo?'<img class="avatar" src="img/profiles/'+photo+'.png" alt="'+name+'">':'<span class="avatar">'+name.split(' ').map(s=>s[0]).join('')+'</span>')+
+    return '<div class="row">'+(photo?'<img class="avatar" src="api/photos/'+photo+'" alt="'+name+'">':'<span class="avatar">'+name.split(' ').map(s=>s[0]).join('')+'</span>')+
         (verified?'<span class="tag">✓ Verified</span>':'<small>Pending review</small>')+
         '</div><h2 class="tags">'+name+'</h2><strong>'+role+'</strong><p class="muted">'+bio+
         '</p><div class="tags"><span class="tag blue">⌖ '+city+'</span><span class="tag blue">'+years+
