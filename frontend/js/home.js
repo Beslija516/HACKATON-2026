@@ -2,7 +2,7 @@
 export function show(page) {
     const [query,cert,years,city] = page.querySelectorAll('input,select');
     const grid = page.querySelector('.grid');
-    const dialog = page.querySelector('dialog');
+
     for (const value of new Set(people.flatMap(p=>p[4]))) cert.add(new Option(value,value));
     for (const value of new Set(people.map(p=>p[2]))) city.add(new Option(value,value));
     function render() {
@@ -15,12 +15,12 @@ export function show(page) {
         if (!matches.length) grid.textContent = 'No matches. Try fewer filters.';
         for (const person of matches) {
             const item = document.createElement('article');
-            item.innerHTML = card(person,cert.value)+'<button class="secondary">View profile →</button>';
-            item.querySelector('button').onclick = () => {
-                dialog.innerHTML = card(person,cert.value)+'<p>Demo profile · Verified means at least one valid, checked certificate and no pending reviews.</p><button>Close</button>';
-                dialog.querySelector('button').onclick = () => dialog.close();
-                dialog.showModal();
-            };
+            item.innerHTML = card(person,cert.value);
+            const link = document.createElement('a');
+            link.className = 'action secondary';
+            link.href = '#profile?id=' + people.indexOf(person);
+            link.textContent = 'View profile →';
+            item.append(link);
             grid.append(item);
         }
     }

@@ -1,7 +1,13 @@
 ﻿<small>MY PROFILE / DEMO</small><div class="split">
 <article><div id="identity"></div>
 <p class="muted">Verified means at least one valid, checked certificate and no pending reviews.</p>
-<h3>Account mode</h3><div class="tags"><button>Employee</button><button>Employer</button></div>
-<p id="plan"></p><a href="#login">Switch demo account →</a></article>
+<div id="account"><h3>Account mode</h3><div class="tags"><button>Employee</button><button>Employer</button></div>
+<p id="plan"></p><a href="#login">Switch demo account →</a></div>
+<div id="contact" hidden>
+<details><summary>Contact information</summary><p id="address"></p><small>Demo email · unavailable for delivery</small></details>
+<details><summary>Quick message</summary>
+<form><label>Message<textarea rows="4" maxlength="1000" required placeholder="Hi, are you available for a project?"></textarea></label>
+<button>Save demo message</button><p role="status"></p><small>Stored in this tab only. No message is delivered.</small></form></details>
+</div></article>
 <div><div class="tags" id="tabs"><button>Posts</button><button>Certificates</button></div>
 <div id="feed"></div></div></div>
