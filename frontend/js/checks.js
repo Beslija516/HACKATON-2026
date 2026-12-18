@@ -1,13 +1,14 @@
-import { api } from './api.js';
+﻿import { api } from './api.js';
 import { evidence } from './evidence.js';
 import { reviewForm } from './review-form.js';
 
 const labels = {ready:'Ready to start',blocked:'Blocked',needs_look:'Needs a look'};
 
-export async function showChecks(page, review=false) {
+export async function showChecks(page, review=false, contractor=null, upload=null) {
     const [people, types] = await Promise.all([api('/contractors'), api('/certificate-types')]);
     for (const person of people) {
-        if (review && person.status === 'ready') continue;
+        const selected = contractor !== null && String(person.contractor_id) === contractor;
+        if (review && !selected && person.status === 'ready') continue;
         const item = document.createElement('details');
         item.innerHTML = '<summary><img class="avatar small" alt=""><strong></strong> · <span></span></summary><p></p><ul></ul><div></div>';
         item.querySelector('strong').textContent = person.full_name;
@@ -28,7 +29,8 @@ export async function showChecks(page, review=false) {
             }));
         }
         function showDocuments(result) {
-            docs.replaceChildren(...result.documents.map(doc => {
+            const documents = [...result.documents].sort((a,b) => Number(String(b.upload_id) === upload) - Number(String(a.upload_id) === upload));
+            docs.replaceChildren(...documents.map(doc => {
                 const box = evidence(doc);
                 if (review) {
                     box.querySelector('article').append(reviewForm(doc, types, updated => {
@@ -51,7 +53,9 @@ export async function showChecks(page, review=false) {
                 docs.textContent = 'Documents unavailable. Reopen to retry.';
             }
         };
-        page.append(item);
+        if (selected) page.prepend(item);
+        else page.append(item);
+        item.open = selected || (review && !contractor && page.childElementCount === 1);
     }
-    if (!page.querySelector('details')) page.append('No cases.');
+    if (!review && !page.querySelector('details')) page.append('No cases.');
 }

@@ -1,4 +1,4 @@
-import { send } from './login.js';
+﻿import { send } from './login.js';
 import { api } from './api.js';
 
 const labels = {
@@ -7,7 +7,7 @@ const labels = {
 };
 
 // A person fills in, confirms or rejects one document. saved(contractor) gets the new status.
-export function reviewForm(doc, types, saved) {
+export function reviewForm(doc, types, saved, draft) {
     const form = document.createElement('form');
     form.innerHTML = '<h3>Review this document</h3><div class="lines"></div><div class="tags"><button type="submit">Save</button></div>' +
         '<label>Reason to reject<input name="reject" maxlength="300" placeholder="For example: not signed"></label>' +
@@ -77,13 +77,13 @@ export function reviewForm(doc, types, saved) {
             else if (value !== before[field]) fields[field] = value;
             if (form.elements['confirm-' + field]?.checked) confirm.push(field);
         }
-        run(() => send(url, { fields, confirm }));
+        run(() => draft ? draft({ fields, confirm }) : send(url, { fields, confirm }));
     };
     form.querySelector('[data-reject]').onclick = () => {
         const reject = form.elements.reject.value.trim();
         if (!reject) status.textContent = 'Write a reason first.';
-        else run(() => send(url, { reject }));
+        else run(() => draft ? draft({ reject }) : send(url, { reject }));
     };
-    form.querySelector('[data-undo]').onclick = () => run(() => api(url, { method: 'DELETE' }));
+    form.querySelector('[data-undo]').onclick = () => run(() => draft ? draft(null) : api(url, { method: 'DELETE' }));
     return form;
 }

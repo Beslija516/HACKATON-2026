@@ -1,9 +1,9 @@
-﻿export function evidence(doc) {
+﻿export function evidence(doc, imageUrl) {
     const box = document.createElement('div');
     box.className = 'split';
     box.innerHTML = '<a target="_blank" rel="noopener"><img loading="lazy" decoding="async"></a><article></article>';
     const image = box.querySelector('img');
-    image.src = 'api/uploads/' + encodeURIComponent(doc.upload_id) + '/image';
+    image.src = imageUrl ?? ('api/uploads/' + encodeURIComponent(doc.upload_id) + '/image');
     image.alt = doc.declared_type;
     image.parentElement.href = image.src;
     function line(tag,text) {
