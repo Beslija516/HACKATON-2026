@@ -16,6 +16,22 @@ class ContractorService
         );
     }
 
+    public function reviewQueue(): array
+    {
+        $people = array_column((new ContractorDao())->getAll(), null, 'contractor_id');
+        $status = $this->statusService();
+        $queue = [];
+        foreach ($this->uploads() as $document) {
+            $person = $people[$document['contractor_id']] ?? null;
+            if (!$person) continue;
+            $reasons = $status->reviewReasons($person, $document);
+            if ($reasons) {
+                $queue[] = ['full_name' => $person['full_name'], 'document' => $document, 'reasons' => $reasons];
+            }
+        }
+        return $queue;
+    }
+
     /** One contractor with status, reasons and all their documents. */
     public function getById(string $id): ?array
     {

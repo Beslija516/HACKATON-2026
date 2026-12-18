@@ -69,7 +69,7 @@ class AuthService
     {
         self::startSession();
         session_regenerate_id(true);
-        $_SESSION['user_id'] = $userId;
+        $_SESSION = ['user_id' => $userId];
     }
 
     private function email(array $data): string

@@ -40,6 +40,13 @@ class ReviewService
                 throw new InputException('This document has not been read yet. Also fill in: ' . implode(', ', $missing) . '.');
             }
         }
+        foreach ($confirm as $field) {
+            $value = array_key_exists($field, $review['entered'])
+                ? $review['entered'][$field] : ($upload['reading'][$field]['value'] ?? null);
+            if ($value === null || trim($value) === '') {
+                throw new InputException('Enter the visible value before confirming a field.');
+            }
+        }
         // A new value has to be confirmed again.
         $kept = array_diff($review['confirmed'], array_keys($fields));
         $review['confirmed'] = array_values(array_unique([...$kept, ...$confirm]));

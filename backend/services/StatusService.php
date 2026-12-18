@@ -110,6 +110,16 @@ class StatusService
         ];
     }
 
+    public function reviewReasons(array $contractor, array $document): array
+    {
+        if (isset($document['review']['rejected'])) {
+            return [];
+        }
+        $printed = $this->trusted($document['reading'], 'document_type');
+        $type = $printed === null ? $document['declared_type'] : $this->knownType($printed);
+        return $this->checkDocument($contractor, $document, $type)['unclear'];
+    }
+
     private function checkDocument(array $contractor, array $document, string $type): array
     {
         $reading = $document['reading'];

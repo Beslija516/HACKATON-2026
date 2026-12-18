@@ -4,6 +4,7 @@ $env = is_file(__DIR__ . '/.env') ? parse_ini_file(__DIR__ . '/.env', false, INI
 $get = fn(string $key, string $default = '') => $env[$key] ?? (getenv($key) ?: $default);
 
 return [
+    'review_staff' => json_decode($get('REVIEW_STAFF_JSON', '{}'), true),
     'today' => '2026-12-18',
     'uploads_dir' => __DIR__ . '/uploads',
     'db_host' => $get('DB_HOST', '127.0.0.1'),
