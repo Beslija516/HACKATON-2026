@@ -118,6 +118,7 @@ CREATE TABLE users (
     city VARCHAR(100) NULL,
     work_mode ENUM('remote', 'on_site', 'both') NULL,
     terms_accepted_at DATETIME NOT NULL,
+    demo TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -147,6 +148,7 @@ INSERT INTO certificate_standards (name) VALUES
     ('ISO 45001 Health and Safety');
 
 -- Certificates on a profile. checked stays 0 until the certificate check has approved it.
+-- shared: other people can open the image. Otherwise only the owner can.
 CREATE TABLE user_certificates (
     certificate_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -156,6 +158,8 @@ CREATE TABLE user_certificates (
     file VARCHAR(255) NOT NULL,
     hidden TINYINT(1) NOT NULL DEFAULT 0,
     checked TINYINT(1) NOT NULL DEFAULT 0,
+    review_data JSON NULL,
+    shared TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (user_id),
     FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id),

@@ -124,5 +124,10 @@ nav a{min-height:24px}
 @media(max-width:760px){#queue .split{grid-template-columns:1fr}#queue .split>a{position:static}#queue details,#queue article{padding:12px}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
 .text{white-space:pre-line}
-#jobs article{margin-bottom:12px}
-#jobs details{margin-top:12px}
+#admin .row{margin-bottom:12px}
+#queue .lines .flagged{padding:12px;background:#fff6dd;border-left:4px solid #a15c00;border-radius:8px}
+#queue .flagged span{color:#804a00}
+.thumb{width:96px;height:66px;object-fit:cover;vertical-align:middle;margin-right:12px;border:1px solid var(--line)}
+.certificate{margin:0}
+.certificate img{display:block;width:100%;border:1px solid var(--line);margin-bottom:10px}
+.no-navigation nav,.no-navigation header .row,.no-navigation footer .row .row{display:none}

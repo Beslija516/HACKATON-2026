@@ -31,6 +31,7 @@ export async function account(page) {
 <label id="field">Field of work</label>
 <label>Gives the badge<select name="standard_id"><option value="">No badge</option></select></label>
 <label>Image<input type="file" name="image" required accept="image/png,image/jpeg,image/webp"></label>
+<label class="check"><input name="allow_review" type="checkbox" value="yes" required>Allow AI reading and CertTrack staff review if unclear.</label>
 <button>Add certificate</button><p role="status"></p></form></details>
 <details><summary>Badges to show</summary><form id="choose"><div></div><button>Save badges</button><p role="status"></p></form></details>
 </div></div>`;
@@ -73,12 +74,15 @@ export async function account(page) {
         $('#certificates').replaceChildren(...profile.certificates.map(certificate => {
             const row = document.createElement('div');
             row.className = 'row';
-            row.innerHTML = '<a target="_blank" rel="noopener"></a><small></small><span class="tags"><button type="button" class="secondary"></button><button type="button" class="secondary">Remove</button></span>';
+            row.innerHTML = '<a target="_blank" rel="noopener"><img class="thumb" alt=""><span></span></a><small></small><span class="tags"><button type="button" class="secondary"></button><button type="button" class="secondary"></button><button type="button" class="secondary">Remove</button></span>';
             const url = '/profile/certificates/' + certificate.certificate_id;
-            row.querySelector('a').href = 'api' + url + '/image';
-            row.querySelector('a').textContent = certificate.title;
-            row.querySelector('small').textContent = [certificate.work_field, certificate.checked ? 'Checked' : 'Not checked yet', certificate.hidden && 'Hidden'].filter(Boolean).join(' · ');
-            const [hide, remove] = row.querySelectorAll('button');
+            row.querySelector('a').href = row.querySelector('img').src = certificate.image_url;
+            row.querySelector('a span').textContent = certificate.title;
+            row.querySelector('small').textContent = [certificate.work_field, certificate.checked ? 'Checked' : certificate.pending_review ? 'Staff review pending' : 'Not verified', certificate.hidden ? 'Hidden' : certificate.shared ? 'Others can see the image' : 'Not shared publicly'].filter(Boolean).join(' · ');
+            const [share, hide, remove] = row.querySelectorAll('button');
+            share.textContent = certificate.shared ? 'Stop sharing image' : 'Share image';
+            share.hidden = certificate.hidden;
+            share.onclick = () => save($('#add'), () => send(url, { shared: !certificate.shared }, 'PATCH'));
             hide.textContent = certificate.hidden ? 'Show' : 'Hide';
             hide.onclick = () => save($('#add'), () => send(url, { hidden: !certificate.hidden }, 'PATCH'));
             remove.onclick = () => {
@@ -131,7 +135,11 @@ export async function account(page) {
         const form = event.target;
         const data = new FormData(form);
         data.append('work_field_id', picker.value);
-        if (await save(form, () => api('/profile/certificates', { method: 'POST', body: data }))) {
+        const submit = form.querySelector('button:not([type])');
+        submit.disabled = true;
+        const added = await save(form, () => api('/profile/certificates', { method: 'POST', body: data }));
+        submit.disabled = false;
+        if (added) {
             form.reset();
             picker.element.remove();
             picker = fieldPicker();

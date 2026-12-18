@@ -6,7 +6,7 @@ We are a team of 4 building one app at a hackathon. Each of us works with our ow
 
 Repo: https://github.com/Beslija516/HACKATON-2026.
 Event: Burch SaaS Hackathon, team card 3
-Stack: plain HTML/CSS/JS frontend, FlightPHP backend (routes -> services -> dao), MySQL. Hosting: [NOT DECIDED]. AI model: Claude (`claude-sonnet-5-5` by default, set with `AI_MODEL`). `README.md` says how to run it and add a feature.
+Stack: plain HTML/CSS/JS frontend, FlightPHP backend (routes -> services -> dao), MySQL. Hosting: [NOT DECIDED]. AI model: Tesseract OCR (its neural-network engine, free and offline, no API key). The organizers said a simple reader is fine. `README.md` says how to run it and add a feature.
 
 Contractors, vendors and volunteers upload their certificates, permits and safety clearances. CertTrack flags anything expired, missing or wrong for the role before work starts.
 
@@ -51,10 +51,11 @@ It must never:
 So we split the work: **the AI only reads the document, and ordinary code decides the status.** If a field can't be read, the AI returns null and the case goes to review. Don't ask the AI whether a contractor may start.
 
 How the reader (`AiReaderService.php`) keeps to this:
-- The model only copies text exactly as printed, with the label as evidence. Plain code turns printed dates into `YYYY-MM-DD`; an ambiguous one like `03/04/2026` is unclear.
-- Each image is read twice in parallel. If the readings differ on a field, it is unclear.
-- A value that doesn't appear in its evidence is unclear.
-- A blurry, cropped or small scan (under 500 px) makes every field unclear, so it goes to the review queue.
+- A value is taken only from next to its printed label ("Date of issue", "Holder", "Verified by"...), and the label plus value is the evidence.
+- Every word of a value needs OCR confidence of at least 75%, or the field is unclear.
+- Plain code turns printed dates into `YYYY-MM-DD`; an ambiguous one like `03/04/2026` is unclear.
+- Each image is read twice with two Tesseract layouts. If the readings differ on a field, it is unclear.
+- A blurry, faded or small scan (under 500 px) makes every field unclear, so it goes to the review queue.
 - Every unclear field has `value: null`; what was seen stays in `evidence` for the reviewer.
 
 # The sample pack

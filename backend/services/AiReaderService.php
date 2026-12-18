@@ -2,44 +2,54 @@
 
 // Only reads the document. It never decides a status and never fills in a value it can't see.
 //
+// It uses Tesseract, a free OCR engine with a neural network that runs on this computer. No API key.
 // How it avoids guessing:
-// 1. The model only copies text exactly as printed. It never converts or completes a date.
-// 2. Plain code turns printed dates into YYYY-MM-DD. A date it can't parse with certainty is unclear.
-// 3. Every value must appear inside its evidence, or it is unclear.
-// 4. The image is read twice at the same time. If the two readings disagree on a field, it is unclear.
+// 1. A value is taken only from the place next to its printed label ("Date of issue", "Holder"...).
+// 2. Every word of a value must be read with at least MIN_CONFIDENCE, or the field is unclear.
+// 3. Plain code turns printed dates into YYYY-MM-DD. A date it can't parse with certainty is unclear.
+// 4. The image is read twice in two different ways. If the readings disagree on a field, it is unclear.
 // 5. A blurry, cropped or tiny scan makes every field unclear, so the document goes to a person.
-// Anything in `unclear` sends the contractor to "Needs a look" and the document to the review queue.
+// Every unclear field has value null; what was seen stays in evidence for the reviewer.
 class AiReaderService
 {
     private const FIELDS = ['document_type', 'holder_name', 'document_number', 'issue_date', 'expiry_date', 'verified_by'];
     private const DATE_FIELDS = ['issue_date', 'expiry_date'];
-    private const DEFAULT_MODEL = 'claude-sonnet-5-5';
-    private const API_URL = 'https://api.anthropic.com/v1/messages';
-    private const READS = 2;           // independent readings compared with each other
-    private const MIN_SIDE_PX = 500;   // smaller images are too low quality to trust
-    private const TIMEOUT_S = 60;
+    private const MIN_CONFIDENCE = 75;  // Tesseract's 0-100 confidence for each word of a value
+    private const MIN_SIDE_PX = 500;    // smaller images are too low quality to trust
+    private const MODES = [11, 3];      // two Tesseract page layouts, compared with each other
+
+    // Printed labels. The value is to the right of the label, or below it.
+    private const RIGHT_OF = [
+        'holder_name' => '/^(holder|name|holder name)$/',
+        'document_number' => '/^(certificate|licence|license|card|permit|cert\.?)\s*(no\.?|number|#)$/',
+        'issue_date' => '/^(date of issue|issued|issue date|date issued|date awarded|issued on)$/',
+        'expiry_date' => '/^(valid until|expiry|expires|expiry date|expiration date|valid to|renew by)$/',
+    ];
+    private const BELOW = [
+        'holder_name' => '/^(this certifies that|awarded to|this is to certify that)$/',
+        'verified_by' => '/(veri)?fied by$/',
+    ];
 
     private const MONTHS = [
         'jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6,
         'jul' => 7, 'aug' => 8, 'sep' => 9, 'sept' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12,
     ];
 
-    /** Returns one document in the shared data shape from Agents.md. Throws if the model can't be reached. */
+    /** Returns one document in the shared data shape from Agents.md. Throws if Tesseract can't run. */
     public function read(array $upload): array
     {
-        $config = Flight::get('config');
-        $path = $config['uploads_dir'] . '/' . $upload['file'];
+        $path = Flight::get('config')['uploads_dir'] . '/' . $upload['file'];
         if (!is_file($path)) {
             throw new RuntimeException("Image not found for {$upload['upload_id']}");
         }
-        $mime = mime_content_type($path);
-        $readings = $this->ask(base64_encode(file_get_contents($path)), $mime, $config);
+        $types = array_keys((new CertificateTypeDao())->getCategories());
+        $readings = array_map(fn($mode) => $this->extract($this->ocr($path, $mode), $types), self::MODES);
         return $this->build($upload, $readings, $this->sizeProblem($path));
     }
 
     /**
-     * Turns the model's raw readings into the shared data shape. Public so it can be tested without the API.
-     * @param array $readings one or more tool inputs from the model
+     * Combines the readings into the shared data shape. Public so it can be tested without Tesseract.
+     * @param array $readings each is ['fields' => [field => value, evidence, unclear], 'quality_problem' => ?string]
      */
     public function build(array $upload, array $readings, ?string $sizeProblem = null): array
     {
@@ -49,9 +59,7 @@ class AiReaderService
             'declared_type' => $upload['declared_type'],
         ];
         $unclear = [];
-
-        $parsed = array_map(fn($r) => $this->parseReading($r), $readings);
-        $first = $parsed[0];
+        $first = $readings[0];
 
         foreach (self::FIELDS as $field) {
             $f = $first['fields'][$field];
@@ -60,8 +68,7 @@ class AiReaderService
                 $unclear[$field] = $f['unclear'];
                 continue;
             }
-            // Compare with the other readings. Any difference means we can't be sure.
-            foreach (array_slice($parsed, 1) as $other) {
+            foreach (array_slice($readings, 1) as $other) {
                 $o = $other['fields'][$field];
                 if ($o['unclear'] !== null) {
                     $unclear[$field] = 'A second reading was not sure: ' . $o['unclear'];
@@ -75,24 +82,21 @@ class AiReaderService
         }
 
         // A poor scan: nothing on it is trusted until a person has looked.
-        $quality = array_filter([$sizeProblem, ...array_map(fn($p) => $p['quality_problem'], $parsed)]);
+        $quality = array_filter([$sizeProblem, ...array_map(fn($r) => $r['quality_problem'], $readings)]);
         if ($quality) {
-            $why = 'Poor quality scan (' . implode('; ', array_unique($quality)) . '). A person must check it.';
-            foreach (self::FIELDS as $field) {
-                $notOnDocument = $result[$field]['value'] === null && $result[$field]['evidence'] === null && !isset($unclear[$field]);
-                if (!$notOnDocument) {
-                    $unclear[$field] = isset($unclear[$field]) ? $unclear[$field] . ' ' . $why : $why;
-                }
-            }
-            if (!isset($unclear['document_type'])) {
-                $unclear['document_type'] = $why;
+            // On a poor scan we can't tell a missing field from one we failed to see, so every field needs a person.
+            // The first field carries the full message for the admin; the rest stay short.
+            foreach (self::FIELDS as $i => $field) {
+                $why = $i === 0
+                    ? 'The AI could not read this scan clearly (' . implode('; ', array_unique($quality)) . '). Please check the document manually.'
+                    : 'Not trusted: poor quality scan.';
+                $unclear[$field] = isset($unclear[$field]) && $i === 0 ? "$why {$unclear[$field]}" : $why;
             }
         }
 
         $result['unclear'] = [];
         foreach (self::FIELDS as $field) {
             if (isset($unclear[$field])) {
-                // Not read with certainty, so no value. What was seen stays in evidence for the reviewer.
                 $result[$field]['value'] = null;
                 $result['unclear'][] = ['field' => $field, 'reason' => $unclear[$field]];
             }
@@ -100,51 +104,279 @@ class AiReaderService
         return $result;
     }
 
-    /** Checks one model reading field by field. Returns value, evidence and why it is unclear (or null). */
-    private function parseReading(array $raw): array
+    /**
+     * Finds each field on the page from the OCR words. Public so it can be tested.
+     * @param array $words each ['text', 'conf', 'left', 'top', 'width', 'height', 'line']
+     */
+    public function extract(array $words, array $knownTypes): array
     {
-        $out = ['fields' => [], 'quality_problem' => null];
-        $quality = $raw['image_quality'] ?? null;
-        if (!is_array($quality) || ($quality['status'] ?? '') !== 'good') {
-            $problems = is_array($quality['problems'] ?? null) ? implode(', ', array_filter($quality['problems'], 'is_string')) : '';
-            $out['quality_problem'] = $problems !== '' ? $problems : 'the reader could not confirm the scan is clear';
-        }
+        $phrases = $this->phrases($words);
+        $fields = array_fill_keys(self::FIELDS, ['value' => null, 'evidence' => null, 'unclear' => null]);
 
-        foreach (self::FIELDS as $field) {
-            $f = is_array($raw[$field] ?? null) ? $raw[$field] : [];
-            $status = $f['status'] ?? null;
-            $text = $this->clean($f['text'] ?? null);
-            $evidence = $this->clean($f['evidence'] ?? null);
-            $reason = $this->clean($f['reason'] ?? null);
-            $entry = ['value' => null, 'evidence' => $evidence, 'unclear' => null];
-
-            if ($status === 'not_on_document') {
-                $entry['evidence'] = null;
-            } elseif ($status === 'blank') {
-                $entry['unclear'] = 'It is printed on the document but left blank.';
-            } elseif ($status === 'unclear') {
-                $entry['value'] = $text;
-                $entry['unclear'] = 'Could not be read with certainty' . ($reason ? ": $reason" : '.');
-            } elseif ($status === 'clear' && $text !== null) {
-                if ($evidence === null || !str_contains($this->key($evidence), $this->key($text))) {
-                    $entry['value'] = $text;
-                    $entry['unclear'] = 'The value read does not match the text seen on the document.';
-                } elseif (in_array($field, self::DATE_FIELDS, true)) {
-                    [$date, $problem] = $this->parseDate($text);
-                    $entry['value'] = $date;
-                    if ($problem !== null) {
-                        $entry['value'] = null;
-                        $entry['unclear'] = "The printed date \"$text\" $problem";
-                    }
-                } else {
-                    $entry['value'] = $text;
+        foreach (self::RIGHT_OF as $field => $pattern) {
+            foreach ($phrases as $label) {
+                if (preg_match($pattern, $this->labelText($label))) {
+                    $fields[$field] = $this->valueEntry($label, $this->rightOf($label, $phrases), $field);
+                    break;
                 }
-            } else {
-                $entry['unclear'] = 'The reader gave no usable answer for this field.';
             }
-            $out['fields'][$field] = $entry;
         }
-        return $out;
+        foreach (self::BELOW as $field => $pattern) {
+            if ($fields[$field]['evidence'] !== null) {
+                continue;
+            }
+            foreach ($phrases as $label) {
+                if (preg_match($pattern, $this->labelText($label))) {
+                    $fields[$field] = $this->valueEntry($label, $this->below($label, $phrases), $field);
+                    break;
+                }
+            }
+        }
+        $fields['document_type'] = $this->documentType($phrases, $knownTypes);
+
+        // Quality: a readable page has labels we know and confident words.
+        $found = count(array_filter($fields, fn($f) => $f['evidence'] !== null));
+        $confs = array_column($words, 'conf');
+        sort($confs);
+        $median = $confs ? $confs[intdiv(count($confs), 2)] : 0;
+        $problem = null;
+        if (count($words) < 8 || $found < 2) {
+            $problem = 'the reader found almost no text it recognises: blurry, cropped or not a certificate';
+        } elseif ($median < 70) {
+            $problem = "the text is hard to read (median confidence $median%)";
+        }
+        return ['fields' => $fields, 'quality_problem' => $problem];
+    }
+
+    private function valueEntry(array $label, ?array $value, string $field): array
+    {
+        $labelText = $label['text'];
+        if ($value === null) {
+            return ['value' => null, 'evidence' => $labelText, 'unclear' => 'It is printed on the document but left blank, or the value could not be found next to it.'];
+        }
+        $evidence = "$labelText {$value['text']}";
+        if ($value['min_conf'] < self::MIN_CONFIDENCE) {
+            return ['value' => null, 'evidence' => $evidence, 'unclear' => "Could not be read with certainty (OCR confidence {$value['min_conf']}%)."];
+        }
+        if (in_array($field, self::DATE_FIELDS, true)) {
+            [$date, $problem] = $this->parseDate($value['text']);
+            return $problem === null
+                ? ['value' => $date, 'evidence' => $evidence, 'unclear' => null]
+                : ['value' => null, 'evidence' => $evidence, 'unclear' => "The printed date \"{$value['text']}\" $problem"];
+        }
+        if (!preg_match('/[A-Za-z0-9]{2,}/', $value['text'])) {
+            return ['value' => null, 'evidence' => $evidence, 'unclear' => 'What is printed there does not look like a value.'];
+        }
+        return ['value' => $value['text'], 'evidence' => $evidence, 'unclear' => null];
+    }
+
+    /** The certificate type as printed. Known types first; otherwise the title that names a certificate or licence. */
+    private function documentType(array $phrases, array $knownTypes): array
+    {
+        $hits = [];
+        foreach ($phrases as $p) {
+            foreach ($knownTypes as $type) {
+                if (str_contains($this->key($p['text']), $this->key($type))) {
+                    $hits[$type] = $p;
+                }
+            }
+        }
+        if (count($hits) > 1) {
+            return ['value' => null, 'evidence' => implode(' / ', array_column($hits, 'text')), 'unclear' => 'More than one certificate type is printed: ' . implode(', ', array_keys($hits)) . '.'];
+        }
+        if (count($hits) === 1) {
+            $p = reset($hits);
+            $type = key($hits);
+            // Keep the capitals as printed. StatusService matches it to the type ignoring capitals.
+            $start = mb_stripos($p['text'], $type);
+            $printed = $start === false ? $type : mb_substr($p['text'], $start, mb_strlen($type));
+            return $p['min_conf'] < self::MIN_CONFIDENCE
+                ? ['value' => null, 'evidence' => $p['text'], 'unclear' => "Could not be read with certainty (OCR confidence {$p['min_conf']}%)."]
+                : ['value' => $printed, 'evidence' => $p['text'], 'unclear' => null];
+        }
+        // Not a type we know: take the highest title that names a certificate, licence, card or permit.
+        foreach ($phrases as $p) {
+            $t = $this->labelText($p);
+            if (preg_match('/(certificate|licence|license|card|permit)/', $t)
+                && !preg_match('/^certificate of (completion|achievement|attendance)$|\b(no\.?|number)$/', $t)
+                && !preg_match('/report loss|carry this/', $t)) {
+                return $p['min_conf'] < self::MIN_CONFIDENCE
+                    ? ['value' => null, 'evidence' => $p['text'], 'unclear' => "Could not be read with certainty (OCR confidence {$p['min_conf']}%)."]
+                    : ['value' => $p['text'], 'evidence' => $p['text'], 'unclear' => null];
+            }
+        }
+        return ['value' => null, 'evidence' => null, 'unclear' => 'No certificate type could be found on the document.'];
+    }
+
+    /** The nearest phrase on the same row, to the right of the label. */
+    private function rightOf(array $label, array $phrases): ?array
+    {
+        $best = null;
+        foreach ($phrases as $p) {
+            $dx = $p['left'] - $label['right'];
+            if ($p === $label || $dx < 0 || $dx > 25 * $label['h'] || abs($p['y'] - $label['y']) > 0.6 * $label['h']) {
+                continue;
+            }
+            if ($best === null || $dx < $best['left'] - $label['right']) {
+                $best = $p;
+            }
+        }
+        return $best;
+    }
+
+    /** The nearest phrase under the label that overlaps it sideways, within about two lines. */
+    private function below(array $label, array $phrases): ?array
+    {
+        $best = null;
+        foreach ($phrases as $p) {
+            $dy = $p['y'] - $label['y'];
+            $overlap = min($p['right'], $label['right'] + 2 * $label['h']) - max($p['left'], $label['left'] - 2 * $label['h']);
+            if ($p === $label || $dy < 0.5 * $label['h'] || $dy > 3 * $label['h'] || $overlap <= 0) {
+                continue;
+            }
+            if ($best === null || $dy < $best['y'] - $label['y']) {
+                $best = $p;
+            }
+        }
+        return $best;
+    }
+
+    /**
+     * Groups words into phrases: words on the same row with small gaps. Rows are straightened for a tilted photo.
+     * @return array each ['text', 'left', 'right', 'y', 'h', 'min_conf']
+     */
+    private function phrases(array $words): array
+    {
+        $words = array_values(array_filter($words, fn($w) => trim($w['text']) !== ''));
+        // A word far taller than normal text is a picture (photo box, seal), not text.
+        $heights = array_column($words, 'height');
+        sort($heights);
+        $normal = $heights ? $heights[intdiv(count($heights), 2)] : 0;
+        $words = array_values(array_filter($words, fn($w) => $w['height'] <= 2.5 * $normal));
+        $slope = $this->skew($words);
+        foreach ($words as &$w) {
+            $w['y'] = $w['top'] + $w['height'] / 2 - $slope * ($w['left'] + $w['width'] / 2);
+        }
+        unset($w);
+        usort($words, fn($a, $b) => [$a['y'], $a['left']] <=> [$b['y'], $b['left']]);
+
+        // Rows first, then split each row where the gap is large.
+        $rows = [];
+        foreach ($words as $w) {
+            $placed = false;
+            foreach ($rows as &$row) {
+                if (abs($row['y'] - $w['y']) < 0.5 * min($row['h'], $w['height'])) {
+                    $row['words'][] = $w;
+                    $placed = true;
+                    break;
+                }
+            }
+            unset($row);
+            if (!$placed) {
+                $rows[] = ['y' => $w['y'], 'h' => $w['height'], 'words' => [$w]];
+            }
+        }
+        $phrases = [];
+        foreach ($rows as $row) {
+            usort($row['words'], fn($a, $b) => $a['left'] <=> $b['left']);
+            $group = [];
+            foreach ($row['words'] as $w) {
+                $last = end($group);
+                if ($last && $w['left'] - ($last['left'] + $last['width']) > 2.2 * min($last['height'], $w['height'])) {
+                    $phrases[] = $this->phrase($group);
+                    $group = [];
+                }
+                $group[] = $w;
+            }
+            if ($group) {
+                $phrases[] = $this->phrase($group);
+            }
+        }
+        usort($phrases, fn($a, $b) => [$a['y'], $a['left']] <=> [$b['y'], $b['left']]);
+        return $phrases;
+    }
+
+    private function phrase(array $group): array
+    {
+        $last = end($group);
+        return [
+            'text' => implode(' ', array_column($group, 'text')),
+            'left' => $group[0]['left'],
+            'right' => $last['left'] + $last['width'],
+            'y' => array_sum(array_column($group, 'y')) / count($group),
+            'h' => max(array_column($group, 'height')),
+            'min_conf' => (int) min(array_column($group, 'conf')),
+        ];
+    }
+
+    /** How much the photo is tilted, from neighbouring confident words on the same Tesseract line. */
+    private function skew(array $words): float
+    {
+        $slopes = [];
+        $byLine = [];
+        foreach ($words as $w) {
+            if ($w['conf'] >= 85 && $w['height'] < 60) {
+                $byLine[$w['line']][] = $w;
+            }
+        }
+        foreach ($byLine as $line) {
+            usort($line, fn($a, $b) => $a['left'] <=> $b['left']);
+            for ($i = 1; $i < count($line); $i++) {
+                $a = $line[$i - 1];
+                $b = $line[$i];
+                $dx = ($b['left'] + $b['width'] / 2) - ($a['left'] + $a['width'] / 2);
+                if ($dx > 20) {
+                    $slopes[] = (($b['top'] + $b['height']) - ($a['top'] + $a['height'])) / $dx;
+                }
+            }
+        }
+        if (!$slopes) {
+            return 0.0;
+        }
+        sort($slopes);
+        return max(-0.2, min(0.2, $slopes[intdiv(count($slopes), 2)]));
+    }
+
+    /** Runs Tesseract and returns its words with position and confidence. */
+    private function ocr(string $path, int $mode): array
+    {
+        $process = proc_open(
+            [$this->tesseract(), $path, 'stdout', '--psm', (string) $mode, 'tsv'],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($process)) {
+            throw new RuntimeException('Could not start Tesseract');
+        }
+        $tsv = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        if (proc_close($process) !== 0 || $tsv === '') {
+            throw new RuntimeException('Tesseract failed: ' . substr($error, 0, 300));
+        }
+        $words = [];
+        foreach (array_slice(explode("\n", trim($tsv)), 1) as $row) {
+            $c = explode("\t", $row);
+            if (count($c) >= 12 && (float) $c[10] >= 0 && trim($c[11]) !== '') {
+                $words[] = [
+                    'text' => trim($c[11]), 'conf' => (float) $c[10], 'line' => "$c[2].$c[3].$c[4]",
+                    'left' => (int) $c[6], 'top' => (int) $c[7], 'width' => (int) $c[8], 'height' => (int) $c[9],
+                ];
+            }
+        }
+        return $words;
+    }
+
+    /** Tesseract from PATH, or where the Windows installer puts it. */
+    private function tesseract(): string
+    {
+        foreach (['C:\\Program Files\\Tesseract-OCR\\tesseract.exe', 'C:\\Program Files (x86)\\Tesseract-OCR\\tesseract.exe', '/opt/homebrew/bin/tesseract', '/usr/local/bin/tesseract', '/usr/bin/tesseract'] as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+        return 'tesseract';
     }
 
     /**
@@ -207,113 +439,9 @@ class AiReaderService
         return min($size[0], $size[1]) < self::MIN_SIDE_PX ? "the image is only {$size[0]}x{$size[1]} pixels" : null;
     }
 
-    /** Sends the image to the model READS times in parallel. Returns each reading's tool input. */
-    private function ask(string $base64, string $mime, array $config): array
+    private function labelText(array $phrase): string
     {
-        $key = $config['ai_api_key'] ?? '';
-        if ($key === '') {
-            throw new RuntimeException('AI_API_KEY is not set in backend/.env');
-        }
-        $body = [
-            'model' => ($config['ai_model'] ?? '') ?: self::DEFAULT_MODEL,
-            'max_tokens' => 1500,
-            'temperature' => 0,
-            'system' => self::PROMPT,
-            'tools' => [self::tool()],
-            'tool_choice' => ['type' => 'tool', 'name' => 'record_reading'],
-            'messages' => [[
-                'role' => 'user',
-                'content' => [
-                    ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $base64]],
-                    ['type' => 'text', 'text' => 'Read this document. Known certificate types: '
-                        . implode('; ', array_keys((new CertificateTypeDao())->getCategories()))
-                        . '. Copy only what is printed.'],
-                ],
-            ]],
-        ];
-
-        $responses = $this->post($body, $key);
-        if ($this->rejectsTemperature($responses)) {
-            unset($body['temperature']);
-            $responses = $this->post($body, $key);
-        }
-
-        $readings = [];
-        foreach ($responses as [$status, $text]) {
-            $json = json_decode($text, true);
-            if ($status !== 200 || !is_array($json)) {
-                throw new RuntimeException("AI request failed ($status): " . substr($text, 0, 300));
-            }
-            foreach ($json['content'] ?? [] as $block) {
-                if (($block['type'] ?? '') === 'tool_use' && ($block['name'] ?? '') === 'record_reading') {
-                    $readings[] = $block['input'];
-                }
-            }
-        }
-        if (count($readings) !== self::READS) {
-            throw new RuntimeException('The AI did not return a reading.');
-        }
-        return $readings;
-    }
-
-    /** @return array list of [http status, response body] */
-    private function post(array $body, string $key): array
-    {
-        $multi = curl_multi_init();
-        $handles = [];
-        $payload = json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        for ($i = 0; $i < self::READS; $i++) {
-            $h = curl_init(self::API_URL);
-            curl_setopt_array($h, [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => $payload,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => self::TIMEOUT_S,
-                CURLOPT_HTTPHEADER => [
-                    'content-type: application/json',
-                    'x-api-key: ' . $key,
-                    'anthropic-version: 2023-06-01',
-                ],
-            ]);
-            curl_multi_add_handle($multi, $h);
-            $handles[] = $h;
-        }
-        do {
-            $status = curl_multi_exec($multi, $running);
-            if ($running) {
-                curl_multi_select($multi);
-            }
-        } while ($running && $status === CURLM_OK);
-
-        $out = [];
-        foreach ($handles as $h) {
-            $error = curl_error($h);
-            $text = curl_multi_getcontent($h);
-            $out[] = [(int) curl_getinfo($h, CURLINFO_HTTP_CODE), $error !== '' ? $error : (string) $text];
-            curl_multi_remove_handle($multi, $h);
-            curl_close($h);
-        }
-        curl_multi_close($multi);
-        return $out;
-    }
-
-    private function rejectsTemperature(array $responses): bool
-    {
-        foreach ($responses as [$status, $text]) {
-            if ($status === 400 && str_contains($text, 'temperature')) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private function clean(mixed $value): ?string
-    {
-        if (!is_string($value)) {
-            return null;
-        }
-        $value = trim(preg_replace('/\s+/u', ' ', $value));
-        return $value === '' ? null : $value;
+        return trim(preg_replace('/\s+/', ' ', strtolower(rtrim($phrase['text'], ': '))));
     }
 
     /** For comparing text: ignores capitals and spacing, nothing else. */
@@ -321,58 +449,4 @@ class AiReaderService
     {
         return $value === null ? '' : mb_strtolower(preg_replace('/\s+/u', ' ', trim($value)));
     }
-
-    private static function tool(): array
-    {
-        $field = fn(string $what) => [
-            'type' => 'object',
-            'description' => $what,
-            'properties' => [
-                'status' => ['type' => 'string', 'enum' => ['clear', 'unclear', 'blank', 'not_on_document']],
-                'text' => ['type' => ['string', 'null'], 'description' => 'The value exactly as printed, character for character. Never reformat, translate, correct or complete it. Null if blank or not on the document.'],
-                'evidence' => ['type' => ['string', 'null'], 'description' => 'The label and the value exactly as printed, e.g. "Date of issue 19 Jan 2026". Null if not on the document.'],
-                'reason' => ['type' => ['string', 'null'], 'description' => 'Why it is unclear: blurry, cropped, covered, glare, smudged, handwriting, two possible readings...'],
-            ],
-            'required' => ['status', 'text', 'evidence', 'reason'],
-        ];
-        return [
-            'name' => 'record_reading',
-            'description' => 'Record exactly what is printed on the document.',
-            'input_schema' => [
-                'type' => 'object',
-                'properties' => [
-                    'image_quality' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'status' => ['type' => 'string', 'enum' => ['good', 'poor']],
-                            'problems' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'e.g. "blurry", "cropped: bottom edge cut off", "glare over dates", "not a certificate"'],
-                        ],
-                        'required' => ['status', 'problems'],
-                    ],
-                    'document_type' => $field('The certificate or licence type. On a training certificate this is the course name (e.g. "Site Safety Induction"), not "Certificate of Completion". On a card it is the card title.'),
-                    'holder_name' => $field('The holder\'s name.'),
-                    'document_number' => $field('Certificate no. / Licence no. / Card no.'),
-                    'issue_date' => $field('Date of issue / Issued.'),
-                    'expiry_date' => $field('Valid until / Expiry / Expires.'),
-                    'verified_by' => $field('The printed name under the "Verified by" (second signature) line. "blank" if the line is there but has no name or signature. "not_on_document" if there is no such line.'),
-                ],
-                'required' => ['image_quality', ...self::FIELDS],
-            ],
-        ];
-    }
-
-    private const PROMPT = <<<'TXT'
-You read photos and scans of work certificates, permits and licences for a compliance check.
-You are a careful transcriber, not a judge. You never decide if a document is valid.
-
-Rules:
-- Copy each value exactly as printed, character for character, including spelling mistakes in names. Never correct, translate, reformat or complete anything.
-- Dates: copy the printed text as it is (e.g. "19 Jan 2026"). Never convert it and never work one out from other dates.
-- "clear" only if you can read every character with certainty. If any character could be something else, or the text is blurred, cut off, covered, smudged or handwritten and hard to read, use "unclear" and say why.
-- "blank" if the label is printed but the space next to it is empty.
-- "not_on_document" if this kind of document has no such field (licence cards have no "Verified by" line).
-- Never fill a field from the known type list, from the file name, or from what is usual. Only what you can see.
-- image_quality is "poor" if the scan is blurry, cropped, too dark, has glare over text, is rotated so text is hard to read, or is not a certificate at all.
-- If two certificate types appear, use the main title or course name and mark document_type "unclear" if you are not sure which.
-TXT;
 }

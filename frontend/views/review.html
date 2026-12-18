@@ -1,2 +1,16 @@
-﻿<div class="row"><h1>Review queue</h1><a class="action" href="#upload">+ Upload certificate</a></div>
-<p role="status">Loading cases…</p><div id="queue"></div>
+﻿<article class="narrow login auth" id="staff">
+    <small>CERTTRACK STAFF</small>
+    <h1>Admin sign-in</h1>
+    <form method="post">
+        <label>Staff email<input type="email" name="email" autocomplete="username" required></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button>Sign in to review</button>
+        <p role="status"></p>
+    </form>
+</article>
+<section id="admin" hidden>
+    <div class="row"><small>CERTTRACK ADMIN</small><button class="secondary">Sign out</button></div>
+    <div class="row"><h1>Certificate review</h1><strong class="tag" id="pending"></strong></div>
+    <p role="status"></p><button id="undo" class="secondary" hidden>Undo review</button>
+    <div id="queue"></div>
+</section>

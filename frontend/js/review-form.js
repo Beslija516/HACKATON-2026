@@ -1,4 +1,4 @@
-﻿import { send } from './login.js';
+import { send } from './login.js';
 import { api } from './api.js';
 
 const labels = {
@@ -7,7 +7,7 @@ const labels = {
 };
 
 // A person fills in, confirms or rejects one document. saved(contractor) gets the new status.
-export function reviewForm(doc, types, saved, draft) {
+export function reviewForm(doc, types, saved, draft, reasons = []) {
     const form = document.createElement('form');
     form.innerHTML = '<h3>Review this document</h3><div class="lines"></div><div class="tags"><button type="submit">Save</button></div>' +
         '<label>Reason to reject<input name="reject" maxlength="300" placeholder="For example: not signed"></label>' +
@@ -15,7 +15,7 @@ export function reviewForm(doc, types, saved, draft) {
     const lines = form.querySelector('.lines');
     const status = form.querySelector('[role=status]');
     const unclear = new Set((doc.reading?.unclear || []).map(item => item.field));
-    const licence = types[doc.declared_type] === 'licence';
+    for (const reason of reasons) unclear.add(reason.field);
     const before = {};
 
     for (const [field, text] of Object.entries(labels)) {
@@ -33,13 +33,17 @@ export function reviewForm(doc, types, saved, draft) {
             input.setAttribute('list', list.id);
             line.append(list);
         }
-        if (!doc.reading && field !== 'document_type' && field !== 'holder_name') {
-            check(line, 'absent-' + field, 'Not on this kind of document', field === 'verified_by' && licence);
+        if ((!doc.reading || unclear.has(field)) && field !== 'document_type' && field !== 'holder_name') {
+            check(line, 'absent-' + field, 'Not on this kind of document', false);
         }
-        if (doc.reading && (unclear.has(field) || ['holder_name', 'issue_date', 'expiry_date'].includes(field))) {
+        if (doc.reading && unclear.has(field) && before[field]) {
             check(line, 'confirm-' + field, 'Confirm it is fine as it is', (doc.review?.confirmed || []).includes(field));
         }
-        lines.append(line);
+        if (unclear.has(field)) {
+            line.className = 'flagged';
+            line.querySelector('span').textContent += ' · Needs review';
+            lines.prepend(line);
+        } else lines.append(line);
     }
     form.querySelector('[data-undo]').hidden = !doc.review;
 
@@ -58,7 +62,7 @@ export function reviewForm(doc, types, saved, draft) {
         buttons.forEach(button => button.disabled = true);
         status.textContent = 'Saving…';
         try {
-            saved(await action());
+            await saved(await action());
         } catch (error) {
             status.textContent = error.message;
         } finally {
@@ -73,9 +77,19 @@ export function reviewForm(doc, types, saved, draft) {
         const confirm = [];
         for (const field of Object.keys(labels)) {
             const value = form.elements[field].value.trim();
-            if (!doc.reading) fields[field] = form.elements['absent-' + field]?.checked ? null : value;
+            if (form.elements['absent-' + field]?.checked) {
+                if (value) {
+                    status.textContent = 'Clear the value before marking a field absent.';
+                    return;
+                }
+                fields[field] = null;
+            } else if (!doc.reading) fields[field] = value;
             else if (value !== before[field]) fields[field] = value;
             if (form.elements['confirm-' + field]?.checked) confirm.push(field);
+        }
+        if (!Object.keys(fields).length && !confirm.length) {
+            status.textContent = 'Enter a correction or reject the document with a reason.';
+            return;
         }
         run(() => draft ? draft({ fields, confirm }) : send(url, { fields, confirm }));
     };
