@@ -124,5 +124,3 @@ nav a{min-height:24px}
 @media(max-width:760px){#queue .split{grid-template-columns:1fr}#queue .split>a{position:static}#queue details,#queue article{padding:12px}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
 .text{white-space:pre-line}
-#jobs article{margin-bottom:12px}
-#jobs details{margin-top:12px}
