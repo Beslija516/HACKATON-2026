@@ -1,5 +1,5 @@
 ﻿const page = document.querySelector('#page');
-const routes = ['welcome','home','profile','login','register','dashboard','upload','review'];
+const routes = ['welcome','home','profile','login','register','dashboard','upload','review','jobs'];
 async function openPage() {
     const requested = location.hash.slice(1).split('?')[0];
     const name = routes.includes(requested) ? requested : 'welcome';
@@ -27,7 +27,7 @@ async function openPage() {
         // VS Code Live Server serves this directory as static files without Flight.
         const preview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
             && location.port === '5500' && location.pathname.startsWith('/frontend/');
-        if (preview && ['review','upload'].includes(name)) {
+        if (preview && ['review','upload','jobs'].includes(name)) {
             const notice = document.createElement('p');
             notice.setAttribute('role','status');
             notice.textContent = 'Currently unavailable.';

@@ -113,3 +113,7 @@ nav a{min-height:24px}
 .check{display:flex;align-items:center;gap:8px;font-weight:400}
 .check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 [hidden]{display:none!important}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
+.text{white-space:pre-line}
+#jobs article{margin-bottom:12px}
+#jobs details{margin-top:12px}
