@@ -113,3 +113,12 @@ nav a{min-height:24px}
 .check{display:flex;align-items:center;gap:8px;font-weight:400}
 .check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 [hidden]{display:none!important}
+#queue summary{line-height:2}
+#queue .split{grid-template-columns:repeat(2,minmax(0,1fr))}
+#queue .split>a{position:sticky;top:100px}
+#queue .split img,#upload-area img{width:100%;max-height:68vh;object-fit:contain;background:#f4f7f7}
+#queue .lines>div{padding:12px 0;border-top:1px solid var(--line)}
+#queue .lines label{margin:0 0 6px}
+#queue .needs_look{margin:4px}
+#result:not(:empty){margin-top:24px}
+@media(max-width:760px){#queue .split{grid-template-columns:1fr}#queue .split>a{position:static}#queue details,#queue article{padding:12px}}

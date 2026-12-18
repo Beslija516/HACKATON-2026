@@ -27,17 +27,6 @@ async function openPage() {
         // VS Code Live Server serves this directory as static files without Flight.
         const preview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
             && location.port === '5500' && location.pathname.startsWith('/frontend/');
-        if (preview && ['review','upload'].includes(name)) {
-            const notice = document.createElement('p');
-            notice.setAttribute('role','status');
-            notice.textContent = 'Currently unavailable.';
-            const link = document.createElement('a');
-            link.className = 'action';
-            link.href = 'http://localhost:8000/#' + name;
-            link.textContent = 'Open in CertTrack';
-            root.replaceChildren(root.querySelector('h1'),notice,link);
-            return;
-        }
         await script.show(root, preview);
     } catch (error) {
         if (error.status === 401) {
