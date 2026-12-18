@@ -1,4 +1,15 @@
-﻿<article class="narrow login"><span class="avatar">✓</span><h1>Welcome back</h1>
-
-<form><label>Demo account<select><option value="free">Employee · Free</option><option value="paid">Employer · Paid</option></select></label>
-<button>Continue to profile →</button></form></article>
+﻿<article class="narrow login auth">
+    <span class="avatar" aria-hidden="true">✓</span>
+    <h1>Welcome back</h1>
+    <form method="post">
+        <label>Email address<input type="email" name="email" autocomplete="username" required maxlength="255"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in →</button>
+        <p role="status"></p>
+    </form>
+    <p>New to CertTrack? <a href="#register">Create account</a></p>
+    <div id="demo" hidden>
+        <hr>
+        <div class="row"><button class="secondary">Employee demo</button><button class="secondary">Employer demo</button></div>
+    </div>
+</article>

@@ -1,0 +1,32 @@
+﻿<article class="login auth register">
+    <h1>Create account</h1>
+    <p>Already registered? <a href="#login">Sign in</a></p>
+    <form method="post">
+        <fieldset>
+            <legend>Choose your role</legend>
+            <div class="pair roles">
+                <label><input type="radio" name="account_type" value="contractor" required> Employee</label>
+                <label><input type="radio" name="account_type" value="company" required> Employer</label>
+            </div>
+        </fieldset>
+        <div id="personal" hidden>
+            <div class="pair">
+                <label>First name<input name="first" autocomplete="given-name" maxlength="49" required></label>
+                <label>Last name<input name="last" autocomplete="family-name" maxlength="50" required></label>
+                <label>Date of birth <small>· Not saved</small><input name="birth" type="date" autocomplete="bday"></label>
+                <label>Phone number <small>· Not saved</small><input type="tel" name="phone" autocomplete="tel" pattern="(?=(?:[^0-9]*[0-9]){7,})[+0-9 \(\)\-]{7,24}"></label>
+                <label>Email address<input type="email" name="email" autocomplete="email" maxlength="255" required></label>
+                <label>City<input name="city" autocomplete="address-level2" maxlength="100" required></label>
+            </div>
+            <fieldset>
+                <legend>Fields of work</legend>
+                <div id="fields"></div>
+                <button class="secondary" type="button" id="add">+ Add field</button>
+            </fieldset>
+            <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="8–72 characters" required></label>
+            <label class="terms"><input type="checkbox" name="terms" required> I agree to the terms and conditions</label>
+            <button type="submit" disabled>Create account →</button>
+        </div>
+        <p role="status"></p>
+    </form>
+</article>

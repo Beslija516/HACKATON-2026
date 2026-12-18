@@ -1,6 +1,8 @@
-﻿import { card, people, certificateBadge } from './people.js';
-export function show(page) {
+﻿import { api } from './api.js';
+import { card, people, certificateBadge } from './people.js';
+export function show(page, preview) {
     const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
+    if (!preview && id === null && sessionStorage.signedIn === 'yes') return account(page);
     const person = people[id ?? 0];
     if (!Array.isArray(person)) {
         page.textContent = 'Profile unavailable.';
@@ -68,4 +70,25 @@ export function show(page) {
         };
         posts.click();
     }
+}
+
+async function account(page) {
+    const user = await api('/profile');
+    page.innerHTML = '<article class="narrow"><small>MY PROFILE</small><h1></h1><p></p><ul></ul><button>Sign out</button><p role="status"></p></article>';
+    page.querySelector('h1').textContent = user.name;
+    page.querySelector('p').textContent = [user.email,user.city].filter(Boolean).join(' · ');
+    for (const field of user.work_fields) {
+        const item = document.createElement('li');
+        item.textContent = field.name + ' · ' + field.years + ' years';
+        page.querySelector('ul').append(item);
+    }
+    page.querySelector('button').onclick = async () => {
+        try {
+            await api('/logout',{method:'POST'});
+            sessionStorage.removeItem('signedIn');
+            location.hash = 'login';
+        } catch {
+            page.querySelector('[role=status]').textContent = 'Could not sign out. Try again.';
+        }
+    };
 }
