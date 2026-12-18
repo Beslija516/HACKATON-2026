@@ -19,6 +19,12 @@ class ReviewService
         if ($upload === null) {
             return null;
         }
+        $dao->saveReview($uploadId, $this->decision($upload, $data));
+        return (new ContractorService())->getById($upload['contractor_id']);
+    }
+
+    public function decision(array $upload, array $data): array
+    {
         $fields = $data['fields'] ?? [];
         $confirm = $data['confirm'] ?? [];
         $reject = ProfileService::text($data['reject'] ?? null, 300, 'reason');
@@ -52,8 +58,7 @@ class ReviewService
         $review['confirmed'] = array_values(array_unique([...$kept, ...$confirm]));
         $review['rejected'] = $reject;
 
-        $dao->saveReview($uploadId, $review);
-        return (new ContractorService())->getById($upload['contractor_id']);
+        return $review;
     }
 
     /** Forgets everything the reviewers decided about this document. */

@@ -16,12 +16,16 @@ Flight::route('POST /api/staff/login', function () {
 });
 
 Flight::route('GET /api/reviews/@id/image', function (string $id) {
+    if (preg_match('/^P-([0-9]+)$/D', $id, $match)) {
+        (new ImageService())->send((new ProfileReviewService())->image((int) $match[1]));
+        return;
+    }
     $upload = (new UploadDao())->getById($id);
     (new ImageService())->send($upload['file'] ?? null);
 })->addMiddleware(new ReviewMiddleware());
 
 Flight::route('GET /api/reviews', function () {
-    Flight::json((new ContractorService())->reviewQueue());
+    Flight::json(array_merge((new ContractorService())->reviewQueue(), (new ProfileReviewService())->queue()));
 })->addMiddleware(new ReviewMiddleware());
 
 
@@ -30,12 +34,17 @@ Flight::route('GET /api/reviews', function () {
 // JSON, any of: fields, confirm, reject. ReviewService::review explains them.
 // {"fields": {"holder_name": "Jonas Becker"}, "confirm": ["verified_by"]} or {"reject": "Not signed"}
 Flight::route('POST /api/uploads/@id/review', function (string $id) {
-    $contractor = (new ReviewService())->review($id, Flight::request()->data->getData());
+    $data = Flight::request()->data->getData();
+    $contractor = preg_match('/^P-([0-9]+)$/D', $id, $match)
+        ? (new ProfileReviewService())->decide((int) $match[1], $data)
+        : (new ReviewService())->review($id, $data);
     $contractor === null ? Flight::notFound() : Flight::json($contractor);
 })->addMiddleware(new ReviewMiddleware());
 
 // Undo the whole review of a document
 Flight::route('DELETE /api/uploads/@id/review', function (string $id) {
-    $contractor = (new ReviewService())->undo($id);
+    $contractor = preg_match('/^P-([0-9]+)$/D', $id, $match)
+        ? (new ProfileReviewService())->decide((int) $match[1], null)
+        : (new ReviewService())->undo($id);
     $contractor === null ? Flight::notFound() : Flight::json($contractor);
 })->addMiddleware(new ReviewMiddleware());

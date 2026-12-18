@@ -102,7 +102,11 @@ class ProfileService
         if (($data['standard_id'] ?? '') !== '') {
             $standardId = $this->idFrom($data['standard_id'], array_column($this->certificates->getStandards(), 'standard_id'), 'standard');
         }
-        $this->certificates->insert($userId, $title, $fieldId, $standardId, (new ImageService())->save($image));
+        if (($data['allow_review'] ?? null) !== 'yes') {
+            throw new InputException('Consent is required to check this certificate.');
+        }
+        $id = $this->certificates->insert($userId, $title, $fieldId, $standardId, (new ImageService())->save($image));
+        (new ProfileReviewService())->read($id);
     }
 
     /** False if it isn't this user's certificate. */
@@ -158,6 +162,14 @@ class ProfileService
         $id = $user['user_id'];
         $workFields = $this->users->getWorkFields($id);
         $certificates = $this->certificates->getByUser($id);
+        $checks = null;
+        foreach ($certificates as $index => $certificate) {
+            if (!isset($certificate['review_data'])) continue;
+            $checks ??= new ProfileReviewService();
+            $state = $checks->currentCheck($certificate + ['full_name' => $user['name']]);
+            $certificates[$index]['checked'] = $state['checked'];
+            $certificates[$index]['pending_review'] = (bool) $state['reasons'];
+        }
         $available = (new BadgeService())->available($user, $workFields, $certificates, Flight::get('config')['today']);
 
         // A chosen badge disappears by itself when its certificate is hidden or removed.
@@ -187,7 +199,7 @@ class ProfileService
                     'work_field' => $certificate['work_field'],
                     'standard' => $certificate['standard'],
                     'checked' => (bool) $certificate['checked'],
-                ] + ($own ? ['hidden' => (bool) $certificate['hidden']] : []);
+                ] + ($own ? ['hidden' => (bool) $certificate['hidden'], 'pending_review' => $certificate['pending_review'] ?? false] : []);
             }
         }
         return $own ? $profile + ['email' => $user['email'], 'available_badges' => $available, 'missing' => $this->missing($user)] : $profile;

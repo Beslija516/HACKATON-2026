@@ -110,6 +110,30 @@ class StatusService
         ];
     }
 
+    /** Profile checks do not decide eligibility for a job. */
+    public function profileCheck(array $row, array $document): array
+    {
+        if (isset($document['review']['rejected'])) {
+            return ['checked' => false, 'reasons' => []];
+        }
+        $reading = $document['reading'];
+        $printed = $this->trusted($reading, 'document_type');
+        $type = $printed === null ? $document['declared_type'] : $this->knownType($printed);
+        $person = ['full_name' => $row['full_name'], 'start_date' => $this->today];
+        $result = $this->checkDocument($person, $document, $type);
+        $reasons = $result['unclear'];
+        $known = isset($this->categories[$type]);
+        $matches = $type === $this->knownType($row['title'])
+            && ($row['standard'] === null || $type === $this->knownType($row['standard']));
+        if ($printed !== null && (!$known || !$matches) &&
+            !in_array('document_type', $document['review']['confirmed'] ?? [], true)) {
+            $message = !$matches ? 'Printed type differs from the profile title or selected standard.'
+                : 'No validity rule for this certificate type.';
+            $reasons[] = $this->reason($message, $type, $document['upload_id'], 'document_type');
+        }
+        return ['checked' => $known && $matches && !$reasons && !$result['blocked'], 'reasons' => $reasons];
+    }
+
     public function reviewReasons(array $contractor, array $document): array
     {
         if (isset($document['review']['rejected'])) {

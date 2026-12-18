@@ -26,6 +26,7 @@ class ContractorService
             if (!$person) continue;
             $reasons = $status->reviewReasons($person, $document);
             if ($reasons) {
+                unset($document['file']);
                 $queue[] = ['full_name' => $person['full_name'], 'document' => $document, 'reasons' => $reasons];
             }
         }
