@@ -68,3 +68,20 @@ nav a{min-height:24px}
 #activity .row{gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
 #activity .row:last-child{padding-bottom:0}
 #activity small{font-size:14px}
+.auth a{color:var(--accent);text-decoration:underline}
+.auth fieldset{margin:0 0 18px;padding:0;border:0;min-width:0}
+.auth legend{font-weight:700;margin-bottom:8px}
+.auth button[type=submit]{width:100%;padding:14px;font-size:16px}
+.auth [role=status]:not(:empty){margin:12px 0;font-weight:600}
+.register{max-width:720px;margin:auto}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.roles label,.terms{display:flex;gap:10px;align-items:center;cursor:pointer}
+.roles label{padding:14px;border:1px solid #829895;border-radius:12px;background:white;margin:0}
+.roles label:has(:checked){background:var(--mint);border-color:var(--accent)}
+.auth input:is([type=radio],[type=checkbox]){width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.work-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.work-row label{margin:0;min-width:0}
+.work-row label:first-child{flex:1 1 170px}
+.work-row label:nth-child(2){width:85px}
+.auth input,.auth select{border-color:#829895;min-width:0}
+@media(max-width:560px){.pair:not(.roles){grid-template-columns:1fr}.roles{gap:6px}.roles label{padding:10px 6px;gap:5px}}

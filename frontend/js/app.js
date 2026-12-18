@@ -1,5 +1,5 @@
 ﻿const page = document.querySelector('#page');
-const routes = ['home','profile','login','dashboard','upload','review'];
+const routes = ['home','profile','login','register','dashboard','upload','review'];
 async function openPage() {
     const requested = location.hash.slice(1).split('?')[0];
     const name = routes.includes(requested) ? requested : 'home';
