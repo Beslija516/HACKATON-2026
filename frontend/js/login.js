@@ -17,10 +17,11 @@ export function show(page, preview) {
     const status = form.querySelector('[role=status]');
     const button = form.querySelector('button');
     if (preview) {
-        for (const input of form.querySelectorAll('input')) input.disabled = true;
-        button.disabled = true;
-        status.innerHTML = '<a href="http://localhost:8000/#login">Sign in on the CertTrack server →</a>';
-        form.onsubmit = event => event.preventDefault();
+        status.textContent = 'Preview only · Sign-in requires the CertTrack server.';
+        form.onsubmit = event => {
+            event.preventDefault();
+            status.innerHTML = 'Credentials were not sent. <a href="http://localhost:8000/#login">Open CertTrack sign-in →</a>';
+        };
         return;
     }
     form.onsubmit = async event => {
