@@ -16,11 +16,13 @@ export function certificateBadge(type,selected='') {
         (level === 'match' ? '<path d="M12 5v8M8 9h8M9 6l6 6M9 12l6-6"/>' : '<circle cx="12" cy="9" r="2"/>')+
         '</svg>'+type+'</span>';
 }
+// Live Server has no backend, so there the photos come straight from the folder.
+const photoUrl = photo => location.port === '5500' ? '../backend/uploads/profiles/' + photo + '.png' : 'api/photos/' + photo;
 export function card([name,role,city,years,certs,bio,verified,photo],selected) {
     const initials = name.split(' ').map(s=>s[0]).join('');
     const preview = location.port === '5500' && location.pathname.startsWith('/frontend/');
     const avatar = photo && !preview
-        ? '<img class="avatar" width="54" height="54" src="api/photos/'+photo+'" alt="">'
+        ? '<img class="avatar" width="54" height="54" src="'+photoUrl(photo)+'" alt="">'
         : '<span class="avatar">'+initials+'</span>';
     return '<div class="row">'+avatar+
         (verified?'<span class="tag">✓ Verified</span>':'<small>Pending review</small>')+

@@ -33,7 +33,7 @@ export function reviewForm(doc, types, saved, draft, reasons = []) {
             input.setAttribute('list', list.id);
             line.append(list);
         }
-        if (!doc.reading && field !== 'document_type' && field !== 'holder_name') {
+        if ((!doc.reading || unclear.has(field)) && field !== 'document_type' && field !== 'holder_name') {
             check(line, 'absent-' + field, 'Not on this kind of document', false);
         }
         if (doc.reading && unclear.has(field) && before[field]) {
@@ -77,7 +77,13 @@ export function reviewForm(doc, types, saved, draft, reasons = []) {
         const confirm = [];
         for (const field of Object.keys(labels)) {
             const value = form.elements[field].value.trim();
-            if (!doc.reading) fields[field] = form.elements['absent-' + field]?.checked ? null : value;
+            if (form.elements['absent-' + field]?.checked) {
+                if (value) {
+                    status.textContent = 'Clear the value before marking a field absent.';
+                    return;
+                }
+                fields[field] = null;
+            } else if (!doc.reading) fields[field] = value;
             else if (value !== before[field]) fields[field] = value;
             if (form.elements['confirm-' + field]?.checked) confirm.push(field);
         }

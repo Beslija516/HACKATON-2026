@@ -28,6 +28,15 @@ class UserDao extends BaseDao
         $this->query("UPDATE users SET $set WHERE user_id = ?", [...array_values($changes), $id]);
     }
 
+    /** People with a finished profile who can be hired, so no companies. */
+    public function getPeople(): array
+    {
+        return $this->query(
+            "SELECT * FROM users u WHERE account_type <> 'company' AND city IS NOT NULL
+             AND EXISTS (SELECT 1 FROM user_work_fields f WHERE f.user_id = u.user_id) ORDER BY name"
+        )->fetchAll();
+    }
+
     public function getWorkFields(int $id): array
     {
         return $this->query(

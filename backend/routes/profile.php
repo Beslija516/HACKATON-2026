@@ -45,16 +45,16 @@ Flight::group('/api/profile', function () {
         (new ProfileService())->addCertificate(Flight::get('user')['user_id'], Flight::request()->data->getData(), $_FILES['image'] ?? null);
         $sendProfile(201);
     });
-    // JSON: {"hidden": true} or {"hidden": false}
+    // JSON, any of: hidden, shared. Both true or false. shared lets other people open the image.
     Flight::route('PATCH /certificates/@id:[0-9]+', function (string $id) use ($sendProfile) {
-        $found = (new ProfileService())->hideCertificate(Flight::get('user')['user_id'], (int) $id, Flight::request()->data->hidden);
+        $found = (new ProfileService())->changeCertificate(Flight::get('user')['user_id'], (int) $id, Flight::request()->data->getData());
         $found ? $sendProfile() : Flight::notFound();
     });
     Flight::route('DELETE /certificates/@id:[0-9]+', function (string $id) use ($sendProfile) {
         $found = (new ProfileService())->removeCertificate(Flight::get('user')['user_id'], (int) $id);
         $found ? $sendProfile() : Flight::notFound();
     });
-    // The image is private: only the owner can open it
+    // The owner can always open the image
     Flight::route('GET /certificates/@id:[0-9]+/image', function (string $id) {
         $certificate = (new UserCertificateDao())->getOwn(Flight::get('user')['user_id'], (int) $id);
         (new ImageService())->send($certificate['file'] ?? null);
@@ -63,6 +63,11 @@ Flight::group('/api/profile', function () {
 
 // Other people's profiles, for anyone who is logged in and has finished their own
 Flight::group('/api/users', function () {
+    Flight::route('GET /', fn() => Flight::json((new ProfileService())->getPeople()));
+    // Only if the owner shares this certificate
+    Flight::route('GET /@id:[0-9]+/certificates/@certificate:[0-9]+/image', function (string $id, string $certificate) {
+        (new ImageService())->send((new ProfileService())->getSharedFile((int) $id, (int) $certificate));
+    });
     Flight::route('GET /@id:[0-9]+', function (string $id) {
         $profile = (new ProfileService())->getPublic((int) $id);
         $profile === null ? Flight::notFound() : Flight::json($profile);

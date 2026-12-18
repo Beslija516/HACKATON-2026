@@ -57,6 +57,11 @@ class UserCertificateDao extends BaseDao
         $this->query('UPDATE user_certificates SET hidden = ? WHERE certificate_id = ?', [(int) $hidden, $id]);
     }
 
+    public function setShared(int $id, bool $shared): void
+    {
+        $this->query('UPDATE user_certificates SET shared = ? WHERE certificate_id = ?', [(int) $shared, $id]);
+    }
+
     public function delete(int $id): void
     {
         $this->query('DELETE FROM user_certificates WHERE certificate_id = ?', [$id]);

@@ -1,8 +1,9 @@
 ﻿import { account } from './account.js';
+import { person as realPerson } from './person.js';
 import { card, people, certificateBadge } from './people.js';
 export function show(page, preview) {
     const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
-    if (!preview && id === null) return account(page);
+    if (!preview) return id === null ? account(page) : realPerson(page, id);
     const person = people[id ?? 0];
     if (!Array.isArray(person)) {
         page.textContent = 'Profile unavailable.';

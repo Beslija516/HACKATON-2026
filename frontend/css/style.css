@@ -127,3 +127,6 @@ nav a{min-height:24px}
 #admin .row{margin-bottom:12px}
 #queue .lines .flagged{padding:12px;background:#fff6dd;border-left:4px solid #a15c00;border-radius:8px}
 #queue .flagged span{color:#804a00}
+.thumb{width:96px;height:66px;object-fit:cover;vertical-align:middle;margin-right:12px;border:1px solid var(--line)}
+.certificate{margin:0}
+.certificate img{display:block;width:100%;border:1px solid var(--line);margin-bottom:10px}
