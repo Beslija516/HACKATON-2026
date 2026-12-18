@@ -1,0 +1,6 @@
+body { margin: 0; font-family: system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 1rem; border-bottom: 1px solid #ddd; }
+nav { display: flex; gap: 1rem; }
+main { padding: 1rem; }
+table { border-collapse: collapse; }
+th, td { padding: 0.5rem 1rem 0.5rem 0; text-align: left; }
