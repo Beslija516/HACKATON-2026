@@ -7,6 +7,7 @@ Needs PHP 8.1+, Composer and MySQL. With XAMPP, start MySQL.
 1. `cd backend` and `composer install`
 2. Copy `.env.example` to `.env` and fill it in
 3. From the repo root: `php backend/db/load.php`. It creates the tables and loads the sample pack. Running it again resets all data.
+   Then `php backend/read-uploads.php` has the AI read every certificate that isn't read yet (`--all` reads them all again). It needs `AI_API_KEY` in `.env`; `AI_MODEL` defaults to `claude-sonnet-5-5`.
 4. From the repo root:
    `php -d upload_max_filesize=20M -d post_max_size=25M -S localhost:8000 -t frontend backend/index.php`
 5. Open http://localhost:8000
