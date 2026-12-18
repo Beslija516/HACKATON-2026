@@ -16,6 +16,7 @@ export function fieldPicker(chosen) {
         input.value = field.name;
         input.setCustomValidity('');
         close();
+        element.dispatchEvent(new Event('change', { bubbles: true }));
     }
     function close() {
         searchNumber++;
