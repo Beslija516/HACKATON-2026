@@ -1,4 +1,5 @@
-﻿import { people } from './people.js';
+﻿import { jobs, candidates } from './demo-hiring.js';
+import { people } from './people.js';
 
 const demoApplications = [
     { job: 'Supplier audit', city: 'Sarajevo', status: 'Accepted' },
@@ -36,12 +37,7 @@ function list(container, title, rows, empty) {
 }
 
 function employerView(metrics, panels) {
-    const jobs = ['Site supervision', 'Security audit', 'Safety training'];
-    const candidates = [
-        { person: people[4], job: jobs[0], state: 'Awaiting review' },
-        { person: people[2], job: jobs[1], state: 'Awaiting review' },
-        { person: people[1], job: jobs[2], state: 'Hired' }
-    ];
+
     const waiting = candidates.filter(c => c.state === 'Awaiting review');
     const hires = candidates.filter(c => c.state === 'Hired');
     metric(metrics, 'Active listings', jobs.length);
