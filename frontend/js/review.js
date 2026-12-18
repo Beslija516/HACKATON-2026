@@ -1,4 +1,4 @@
-﻿import { show as dashboard } from './dashboard.js';
+﻿import { showChecks } from './checks.js';
 export function show(page) {
-    return dashboard(page,true);
+    return showChecks(page,true);
 }
