@@ -92,6 +92,8 @@ class AiReaderService
         $result['unclear'] = [];
         foreach (self::FIELDS as $field) {
             if (isset($unclear[$field])) {
+                // Not read with certainty, so no value. What was seen stays in evidence for the reviewer.
+                $result[$field]['value'] = null;
                 $result['unclear'][] = ['field' => $field, 'reason' => $unclear[$field]];
             }
         }
