@@ -6,7 +6,7 @@ We are a team of 4 building one app at a hackathon. Each of us works with our ow
 
 Repo: https://github.com/Beslija516/HACKATON-2026.
 Event: Burch SaaS Hackathon, team card 3
-Stack: plain HTML/CSS/JS frontend, FlightPHP backend (routes -> services -> dao), MySQL. Hosting: [NOT DECIDED]. AI model: [NOT DECIDED]. `README.md` says how to run it and add a feature.
+Stack: plain HTML/CSS/JS frontend, FlightPHP backend (routes -> services -> dao), MySQL. Hosting: [NOT DECIDED]. AI model: Claude (`claude-sonnet-5-5` by default, set with `AI_MODEL`). `README.md` says how to run it and add a feature.
 
 Contractors, vendors and volunteers upload their certificates, permits and safety clearances. CertTrack flags anything expired, missing or wrong for the role before work starts.
 
@@ -50,6 +50,13 @@ It must never:
 
 So we split the work: **the AI only reads the document, and ordinary code decides the status.** If a field can't be read, the AI returns null and the case goes to review. Don't ask the AI whether a contractor may start.
 
+How the reader (`AiReaderService.php`) keeps to this:
+- The model only copies text exactly as printed, with the label as evidence. Plain code turns printed dates into `YYYY-MM-DD`; an ambiguous one like `03/04/2026` is unclear.
+- Each image is read twice in parallel. If the readings differ on a field, it is unclear.
+- A value that doesn't appear in its evidence is unclear.
+- A blurry, cropped or small scan (under 500 px) makes every field unclear, so it goes to the review queue.
+- Every unclear field has `value: null`; what was seen stays in `evidence` for the reviewer.
+
 # The sample pack
 
 The organizers gave us `sample-pack/`. Read its `README.md` and `FIELDS.md` before working with the data. All people and companies in it are fictional. Don't edit the pack.
@@ -66,7 +73,8 @@ Never hardcode results for specific contractors, uploads or filenames. The app m
 
 Today's date is 2026-12-18. Keep it in one setting. Check validity on the contractor's **start date**, not today.
 
-- Safety certificates are valid for 24 months from the date of issue.
+- Safety certificates are valid for **12 months** from the date of issue. This rule changed during the hackathon, so ignore the 24 months in `sample-pack/` and the valid-until date printed on the certificate.
+- Every safety certificate needs a second signature, from a verifier ("Verified by"). Licences and cards don't.
 - Licences and cards are valid until the expiry date printed on them.
 - A contractor may start only when every certificate their role needs is valid on their start date.
 
@@ -82,8 +90,8 @@ Cases the app must handle:
 - The document isn't the type the uploader picked. Trust what the document says. It doesn't count towards the type they picked.
 - The name on the document doesn't exactly match the contractor, even by one letter: needs a look. Show both names and never correct it silently.
 - The contractor has no role, so we can't tell what they need: needs a look.
-- A signature line, such as "Verified by", is blank: needs a look.
-- The printed valid-until date doesn't match 24 months from issue on a safety certificate: needs a look.
+- The second signature on a safety certificate is missing or blank: needs a look. A reviewer can't confirm this away. They enter the verifier's name if it is on the document, or reject the document.
+- The printed valid-until date on a safety certificate is neither 12 months from issue nor 24 months (the old rule): needs a look.
 - The same certificate is uploaded twice: count it once. It isn't an error.
 - The scan is blurry, cropped or unreadable: needs a look.
 
@@ -118,7 +126,7 @@ Check the current time before starting a task. If it probably won't fit before t
 
 | Area | Owner | Folders/files |
 |---|---|---|
-| Upload and AI reading | [NAME] | `AiReaderService.php`, and the upload files in `backend/routes`, `services` and `dao` |
+| Upload and AI reading | Miraj | `AiReaderService.php`, and the upload files in `backend/routes`, `services` and `dao` |
 | Data model, status rules, testing | [NAME] | `backend/db/`, `StatusService.php`, the contractor and review files in `backend/`, `docs/test-results.md` |
 | Interface: dashboard, review queue, upload screen | [NAME] | `frontend/` |
 | Business plan, finances, presentation | [NAME] | `business/` |

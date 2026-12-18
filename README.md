@@ -2,14 +2,19 @@
 
 ## Run it
 
-Needs PHP 8.1+, Composer and MySQL. With XAMPP, start MySQL only, not Apache.
+Needs PHP 8.1+, Composer and MySQL. With XAMPP, start MySQL.
 
 1. `cd backend` and `composer install`
 2. Copy `.env.example` to `.env` and fill it in
-3. Import `backend/db/schema.sql` (in phpMyAdmin, or `mysql -u root < db/schema.sql`)
+3. From the repo root: `php backend/db/load.php`. It creates the tables and loads the sample pack. Running it again resets all data.
+   Then `php backend/read-uploads.php` has the AI read every certificate that isn't read yet (`--all` reads them all again). It needs `AI_API_KEY` in `.env`; `AI_MODEL` defaults to `claude-sonnet-5-5`.
 4. From the repo root:
    `php -d upload_max_filesize=20M -d post_max_size=25M -S localhost:8000 -t frontend backend/index.php`
 5. Open http://localhost:8000
+
+Or use Apache instead of steps 4 and 5: put the project in `C:\xampp\htdocs\certtrack`, start Apache and open http://localhost/certtrack/. `.htaccess` sends every request to the API or to `frontend/`, so don't delete it: without it, anyone can open `backend/.env`.
+
+In frontend code, write addresses without a slash at the start (`api/uploads`, not `/api/uploads`), or they break in a subfolder.
 
 ## Adding a feature
 

@@ -1,0 +1,29 @@
+<h1>Jobs</h1>
+<details id="post" hidden><summary>Post a job</summary><form>
+<div class="two">
+<label>Title<input name="title" required maxlength="150"></label>
+<label id="post-field">Field of work</label>
+<label>Location<select name="work_mode" required><option value="on_site">On site</option><option value="remote">Remote</option><option value="both">Remote or on site</option></select></label>
+<label>City<input name="city" maxlength="100" required></label>
+<label>First day<input name="start_date" type="date" required></label>
+<label>Last day<input name="end_date" type="date" required></label>
+<label>Working hours<input name="working_hours" maxlength="100" placeholder="08:00-16:00"></label>
+<label>People needed<input name="people_needed" type="number" min="1" max="1000" value="1" required></label>
+<label>Pay in KM<input name="salary" type="number" min="0" step="0.01" placeholder="Leave empty if not stated"></label>
+<label>Pay is per<select name="salary_per"><option value="hour">Hour</option><option value="day">Day</option><option value="month">Month</option><option value="job">Whole job</option></select></label>
+</div>
+<label>Description<textarea name="description" rows="4" required maxlength="2000"></textarea></label>
+<fieldset style="margin-bottom:14px"><legend>Required certificates</legend><div class="two" id="required"></div></fieldset>
+<button>Post job</button><p role="status"></p></form></details>
+<form id="filters" class="two">
+<label>Search<input name="search" type="search" maxlength="100" placeholder="Title, company or description"></label>
+<label id="filter-field">Field of work</label>
+<label>City<input name="city" maxlength="100"></label>
+<label>Location<select name="work_mode"><option value="">Any</option><option value="remote">Remote</option><option value="on_site">On site</option></select></label>
+<label>Minimum pay in KM<input name="min_salary" type="number" min="0"></label>
+<label>Pay is per<select name="salary_per"><option value="hour">Hour</option><option value="day">Day</option><option value="month">Month</option><option value="job">Whole job</option></select></label>
+<label>Starts on or after<input name="from" type="date"></label>
+<label>Ends on or before<input name="to" type="date"></label>
+</form>
+<h2 id="count" aria-live="polite"></h2>
+<div id="jobs"></div>

@@ -1,0 +1,7 @@
+# For Apache (XAMPP or a web host). Every request goes to the API or to frontend/,
+# so files like backend/.env can't be opened by their path.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^api(/|$) backend/index.php [END]
+RewriteRule ^$ frontend/index.html [END]
+RewriteRule ^(.*)$ frontend/$1 [END]

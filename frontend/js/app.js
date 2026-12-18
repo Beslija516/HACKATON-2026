@@ -1,20 +1,45 @@
-// #upload loads views/upload.html, then runs show() from js/upload.js
-const page = document.getElementById('page');
-
+﻿const page = document.querySelector('#page');
+const routes = ['welcome','home','profile','login','register','dashboard','upload','review','jobs'];
 async function openPage() {
-    const name = location.hash.slice(1) || 'dashboard';
-    if (!/^[a-z-]+$/.test(name)) return;
+    const requested = location.hash.slice(1).split('?')[0];
+    const name = routes.includes(requested) ? requested : 'welcome';
+    for (const link of document.querySelectorAll('nav a')) {
+        const active = link.hash === location.hash;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    const root = document.createElement('section');
+    const loading = document.createElement('p');
+    loading.setAttribute('role','status');
+    loading.textContent = 'Loading…';
+    page.replaceChildren(loading,root);
     try {
-        const script = await import(`./${name}.js`);
-        const response = await fetch(`views/${name}.html`);
-        if (!response.ok) throw new Error(`views/${name}.html not found`);
-        page.innerHTML = await response.text();
-        await script.show(page);
+        const [script,response] = await Promise.all([
+            import('./' + name + '.js'), fetch('views/' + name + '.html')
+        ]);
+        if (!response.ok) throw Error('Page unavailable');
+        const template = await response.text();
+        if (!root.isConnected) return;
+        root.innerHTML = template;
+        document.title = (root.querySelector('h1')?.textContent || 'Profile') + ' | CertTrack';
+        page.focus();
+        // VS Code Live Server serves this directory as static files without Flight.
+        const preview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+            && location.port === '5500' && location.pathname.startsWith('/frontend/');
+        await script.show(root, preview);
     } catch (error) {
-        console.error(error);
-        page.textContent = 'This page could not be loaded.';
+        if (error.status === 401) {
+            location.hash = 'login';
+            return;
+        }
+
+        root.innerHTML = '<p role="alert">Could not load this page.</p><button>Try again</button>';
+        if (error.status === 403) root.querySelector('p').textContent = error.message;
+        root.querySelector('button').onclick = openPage;
+    } finally {
+        loading.remove();
     }
 }
-
 window.addEventListener('hashchange', openPage);
 openPage();
