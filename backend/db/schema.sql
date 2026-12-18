@@ -156,6 +156,7 @@ CREATE TABLE user_certificates (
     file VARCHAR(255) NOT NULL,
     hidden TINYINT(1) NOT NULL DEFAULT 0,
     checked TINYINT(1) NOT NULL DEFAULT 0,
+    review_data JSON NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (user_id),
     FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id),
