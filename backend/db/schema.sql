@@ -1,6 +1,7 @@
 -- Run it with: php backend/db/load.php
 -- That deletes all data, creates the tables again and loads sample-pack/.
-DROP TABLE IF EXISTS document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
+DROP TABLE IF EXISTS user_badges, user_certificates, user_work_fields, users, certificate_standards,
+    document_readings, uploads, role_requirements, certificate_types, contractors, work_fields;
 
 CREATE TABLE contractors (
     contractor_id VARCHAR(50) PRIMARY KEY,
@@ -95,3 +96,67 @@ INSERT INTO work_fields (name, keywords) VALUES
     ('Transport and Driving', 'driver delivery truck courier taxi'),
     ('Welding and Metalwork', 'welder metal hot work'),
     ('Writing and Editing', 'writer copywriter editor journalist content');
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    account_type ENUM('contractor', 'vendor', 'volunteer', 'company') NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    bio VARCHAR(500) NULL,
+    photo VARCHAR(255) NULL,
+    work_status ENUM('available', 'open_to_offers', 'unavailable') NOT NULL DEFAULT 'available',
+    city VARCHAR(100) NULL,
+    work_mode ENUM('remote', 'on_site', 'both') NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- At most 3 per user, checked in ProfileService
+CREATE TABLE user_work_fields (
+    user_id INT NOT NULL,
+    work_field_id INT NOT NULL,
+    years INT NOT NULL,
+    PRIMARY KEY (user_id, work_field_id),
+    FOREIGN KEY (user_id) REFERENCES users (user_id),
+    FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id)
+);
+
+-- Certificates that give a badge on the profile
+CREATE TABLE certificate_standards (
+    standard_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+INSERT INTO certificate_standards (name) VALUES
+    ('Food Safety'),
+    ('HACCP'),
+    ('ISO 9001 Quality'),
+    ('ISO 14001 Environment'),
+    ('ISO 22000 Food Safety Management'),
+    ('ISO 27001 Information Security'),
+    ('ISO 45001 Health and Safety');
+
+-- Certificates on a profile. checked stays 0 until the certificate check has approved it.
+CREATE TABLE user_certificates (
+    certificate_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    work_field_id INT NOT NULL,
+    standard_id INT NULL,
+    file VARCHAR(255) NOT NULL,
+    hidden TINYINT(1) NOT NULL DEFAULT 0,
+    checked TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id),
+    FOREIGN KEY (work_field_id) REFERENCES work_fields (work_field_id),
+    FOREIGN KEY (standard_id) REFERENCES certificate_standards (standard_id)
+);
+
+-- The badges a user chose to show, such as 'years_on_app' or 'certificate:5'
+CREATE TABLE user_badges (
+    user_id INT NOT NULL,
+    badge VARCHAR(50) NOT NULL,
+    position INT NOT NULL,
+    PRIMARY KEY (user_id, badge),
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+);

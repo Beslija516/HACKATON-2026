@@ -18,6 +18,9 @@ Flight::path(__DIR__ . '/services');
 Flight::path(__DIR__ . '/middleware');
 
 Flight::map('error', function (Throwable $e) {
+    if ($e instanceof InputException) {
+        Flight::jsonHalt(['error' => $e->getMessage()], 400);
+    }
     error_log((string) $e);
     Flight::jsonHalt(['error' => 'Something went wrong on the server.'], 500);
 });
