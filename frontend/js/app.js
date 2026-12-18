@@ -1,9 +1,9 @@
 ﻿const page = document.querySelector('#page');
 async function openPage() {
-    const name = location.hash.slice(1) || 'home';
+    const name = location.hash.slice(1).split('?')[0] || 'home';
     if (!/^[a-z-]+$/.test(name)) return;
     for (const link of document.querySelectorAll('nav a')) {
-        link.classList.toggle('active', link.hash === '#' + name);
+        link.classList.toggle('active', link.hash === location.hash || (!location.hash && link.hash === '#home'));
     }
     const root = document.createElement('section');
     page.replaceChildren(root);
