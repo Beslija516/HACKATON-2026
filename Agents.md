@@ -4,7 +4,7 @@ We are a team of 4 building one app at a hackathon. Each of us works with our ow
 
 # The project: CertTrack
 
-Repo: https://github.com/Beslija516/HACKATON-2026
+Repo: https://github.com/Beslija516/HACKATON-2026.
 Event: Burch SaaS Hackathon, team card 3
 Stack: [FRONTEND / BACKEND / DATABASE / HOSTING / AI MODEL]
 
