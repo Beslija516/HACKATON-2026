@@ -1,8 +1,8 @@
 ﻿*{box-sizing:border-box}
-:root{--ink:#142e36;--accent:#006b60;--mint:#c6f6dc;--line:#dce6e5}
-body{margin:0;color:var(--ink);background:#f4f7f7;font:16px/1.5 system-ui,sans-serif}
+:root{--ink:#23282A;--accent:#00546F;--sky:#008DB9;--mist:#B2CBD3;--soft:#e2f3fa;--line:#dce6e5}
+body{margin:0;color:var(--ink);background:#E9E9E9;font:16px/1.5 system-ui,sans-serif}
 header,nav,.row,.brand,.tags{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header{background:white;padding:16px max(5%,(100% - 1140px)/2);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;box-shadow:0 3px 12px #23282a0a;background:white;padding:16px max(5%,(100% - 1140px)/2);border-bottom:1px solid var(--line)}
 header,.row{justify-content:space-between}
 .brand{font-size:23px;font-weight:800;letter-spacing:-1px;gap:8px}
 .brand b,.avatar{display:grid;place-items:center;background:var(--accent);color:white;width:36px;height:36px;border-radius:12px}
@@ -17,8 +17,8 @@ small,.muted{color:#526970}
 article,.panel,details{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0;overflow-wrap:anywhere}
 details,article+details,form,fieldset,.grid,.split,.tags{margin-top:16px}
 summary,button{cursor:pointer}
-.hero{background:radial-gradient(circle at 94% -40%,#348777,transparent 48%),#103e42;color:white;padding:clamp(20px,4vw,44px);border-radius:24px}
-.hero small{color:var(--mint);font-weight:700;letter-spacing:2px}
+.hero{background:linear-gradient(115deg,var(--accent) 30%,var(--sky));color:white;padding:clamp(20px,4vw,44px);border-radius:24px}
+.hero small{color:var(--soft);font-weight:700;letter-spacing:2px}
 .grid,.split,.filters{display:grid;gap:16px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr))}
 .split{grid-template-columns:1fr 2fr}
 .filters{grid-template-columns:2fr repeat(3,1fr);gap:8px;margin:24px 0}
@@ -28,13 +28,13 @@ input,select,textarea{width:100%;display:block;margin-top:5px;color:var(--ink)}
 button,.action{background:var(--accent);color:white;border:none;font-weight:600;font-size:14px}
 button:hover,.action:hover{filter:brightness(1.15)}
 button:disabled{opacity:.6;cursor:default}
-.secondary{background:#edf3f3;color:var(--ink)}
+.secondary{background:#edf2f4;color:var(--ink)}
 .tags{gap:7px;margin-bottom:16px}
-.tag,.ready,.blocked,.needs_look{display:inline-block;border-radius:8px;background:var(--mint);color:#075443;padding:5px 10px;font-size:13px;font-weight:650}
-.blue{background:#e4ecff;color:#304e9a}
+.tag,.ready,.blocked,.needs_look{display:inline-block;border-radius:8px;background:var(--soft);color:var(--accent);padding:5px 10px;font-size:13px;font-weight:650}
+.blue{background:#edf2f4;color:var(--ink)}
 .needs_look{background:#fff0c7;color:#804a00}
 .blocked{background:#ffe4dd;color:#922f1b}
-.avatar{width:54px;height:54px;border-radius:50%;background:#d9efeb;color:#096157;font-weight:800;font-size:19px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:800;font-size:19px}
 img{max-width:100%;border-radius:10px}
 .narrow{max-width:480px;margin:40px auto}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
@@ -42,4 +42,14 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 footer{margin-top:auto;background:var(--ink);color:white;padding:24px 4%;font-size:14px}
 footer>.row{max-width:1140px;margin:auto}
-footer span,footer a:hover{color:var(--mint)}
+footer span,footer a:hover{color:var(--soft)}
+.login{background:linear-gradient(145deg,#fff 45%,var(--soft) 85%,var(--mist));padding:clamp(22px,5vw,44px);box-shadow:0 14px 40px #00546f12}
+.login .avatar,.brand b{background:linear-gradient(135deg,var(--sky),var(--accent));color:white}
+.login .avatar{margin-bottom:16px}
+.cert{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--accent);border-radius:20px}
+.cert svg{color:var(--sky)}
+.cert.match{background:var(--accent);color:white}
+.cert.match svg{color:white}
+.cert.other{background:#edf2f4;color:#465960}
+.cert.other svg{color:inherit}
+html{scroll-padding-top:150px}
