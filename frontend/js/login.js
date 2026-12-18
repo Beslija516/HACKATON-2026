@@ -12,24 +12,14 @@ export function signedIn() {
     location.hash = 'profile';
 }
 
-export function demo(employer) {
-    sessionStorage.removeItem('staffDemo');
-    sessionStorage.removeItem('signedIn');
-    sessionStorage.plan = employer ? 'paid' : 'free';
-    sessionStorage.mode = employer ? 'Employer' : 'Employee';
-    location.hash = 'dashboard';
-}
-
 export function show(page, preview) {
     const form = page.querySelector('form');
     const status = form.querySelector('[role=status]');
     const button = form.querySelector('button');
     if (preview) {
-        page.querySelector('#demo').hidden = false;
-        page.querySelectorAll('#demo button').forEach((item,i) => item.onclick = () => demo(i === 1));
         for (const input of form.querySelectorAll('input')) input.disabled = true;
         button.disabled = true;
-        status.textContent = 'Sign-in offline · Demo available';
+        status.innerHTML = '<a href="http://localhost:8000/#login">Sign in on the CertTrack server →</a>';
         form.onsubmit = event => event.preventDefault();
         return;
     }
