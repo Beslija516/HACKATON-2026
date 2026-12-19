@@ -126,4 +126,4 @@ All demo people, companies and certificates are fictional. Demo profiles are mar
 
 ## Team
 
-Miraj, Mia, Merjem and Hana.
+Miraj, Rania, Merjem and Hana.
